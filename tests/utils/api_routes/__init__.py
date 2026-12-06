@@ -487,6 +487,25 @@ def households_shopping_lists_item_id_recipe_recipe_id_delete(item_id, recipe_id
     return f"{prefix}/households/shopping/lists/{item_id}/recipe/{recipe_id}/delete"
 
 
+def households_shopping_lists_item_id_cleanup(item_id):
+    """`/api/households/shopping/lists/{item_id}/cleanup`"""
+    return f"{prefix}/households/shopping/lists/{item_id}/cleanup"
+
+
+households_shopping_cleanup_batches = "/api/households/shopping/cleanup-batches"
+"""/api/households/shopping/cleanup-batches"""
+
+
+def households_shopping_cleanup_batches_batch_id(batch_id):
+    """`/api/households/shopping/cleanup-batches/{batch_id}`"""
+    return f"{prefix}/households/shopping/cleanup-batches/{batch_id}"
+
+
+def households_shopping_cleanup_batches_batch_id_restore(batch_id):
+    """`/api/households/shopping/cleanup-batches/{batch_id}/restore`"""
+    return f"{prefix}/households/shopping/cleanup-batches/{batch_id}/restore"
+
+
 def households_webhooks_item_id(item_id):
     """`/api/households/webhooks/{item_id}`"""
     return f"{prefix}/households/webhooks/{item_id}"

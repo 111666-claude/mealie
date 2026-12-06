@@ -10,6 +10,9 @@ from mealie.routes._base.mixins import HttpRepo
 from mealie.schema.household.group_shopping_list import (
     ShoppingListAddRecipeParams,
     ShoppingListAddRecipeParamsBulk,
+    ShoppingListCleanupBatchOut,
+    ShoppingListCleanupBatchPagination,
+    ShoppingListCleanupBatchRestoreOut,
     ShoppingListCreate,
     ShoppingListItemCreate,
     ShoppingListItemOut,
@@ -289,3 +292,39 @@ class ShoppingListController(BaseCrudController):
 
         publish_list_item_events(self.publish_event, items)
         return shopping_list
+
+    @router.post("/{item_id}/cleanup", response_model=ShoppingListCleanupBatchOut | None)
+    def cleanup_checked_items(self, item_id: UUID4):
+        """Archive all checked items on this list into an undo-able cleanup batch."""
+        batch = self.service.cleanup_checked_items(item_id)
+        if batch is None:
+            return None
+        return self.service.cleanup_service.get_batch(batch.id)
+
+
+cleanup_router = APIRouter(
+    prefix="/households/shopping/cleanup-batches", tags=["Households: Shopping List Cleanup Batches"]
+)
+
+
+@controller(cleanup_router)
+class ShoppingListCleanupBatchController(BaseCrudController):
+    """Undo window for shopping list cleanups. All routes are household-scoped via the base repos."""
+
+    @cached_property
+    def service(self):
+        return ShoppingListService(self.repos)
+
+    @cleanup_router.get("", response_model=ShoppingListCleanupBatchPagination)
+    def get_all(self, q: PaginationQuery = Depends(PaginationQuery)):
+        response = self.service.cleanup_service.list_batches(q)
+        response.set_pagination_guides(cleanup_router.url_path_for("get_all"), q.model_dump())
+        return response
+
+    @cleanup_router.get("/{batch_id}", response_model=ShoppingListCleanupBatchOut)
+    def get_one(self, batch_id: UUID4):
+        return self.service.cleanup_service.get_batch(batch_id)
+
+    @cleanup_router.post("/{batch_id}/restore", response_model=ShoppingListCleanupBatchRestoreOut)
+    def restore_one(self, batch_id: UUID4):
+        return self.service.cleanup_service.restore_batch(batch_id)

@@ -1,8 +1,9 @@
 from contextvars import ContextVar
 from datetime import UTC, datetime
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, UniqueConstraint, event, orm
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, String, UniqueConstraint, event, orm
 from sqlalchemy.ext.associationproxy import AssociationProxy, association_proxy
 from sqlalchemy.ext.orderinglist import ordering_list
 from sqlalchemy.orm import Mapped, mapped_column
@@ -12,6 +13,7 @@ from mealie.db.models.recipe.labels import MultiPurposeLabel
 
 from .._model_base import BaseMixins, FilterableColumn, SqlAlchemyBase
 from .._model_utils.auto_init import AutoInitOptions, auto_init
+from .._model_utils.datetime import NaiveDateTime
 from .._model_utils.guid import GUID
 from ..recipe.ingredient import IngredientFoodModel, IngredientUnitModel
 
@@ -177,6 +179,204 @@ class ShoppingList(SqlAlchemyBase, BaseMixins):
     model_config = AutoInitOptions(exclude={"id", "list_items"})
 
     @api_extras
+    @auto_init()
+    def __init__(self, **_) -> None:
+        pass
+
+
+class ShoppingListCleanupBatchStatus(StrEnum):
+    """Lifecycle state of a shopping list cleanup batch."""
+
+    pending = "pending"
+    """items are archived and still inside the undo window"""
+
+    restored = "restored"
+    """the batch was restored (possibly only partially, see item statuses)"""
+
+    purged = "purged"
+    """the undo window elapsed and the archived items were physically deleted"""
+
+
+class ArchivedShoppingListItemStatus(StrEnum):
+    """Per-item outcome when a cleanup batch is restored."""
+
+    archived = "archived"
+    """still awaiting restore or purge"""
+
+    restored = "restored"
+    """moved back onto its original shopping list"""
+
+    skipped_conflict = "skipped_conflict"
+    """not restored because a same-named item now exists on the target list"""
+
+
+class ShoppingListCleanupBatch(SqlAlchemyBase, BaseMixins):
+    """
+    A batch of shopping list items removed by a cleanup (manual or scheduled).
+
+    The items stay archived for the configured undo window so the cleanup can be reversed.
+    Batches are scoped to a group and household; only that household can view or restore them.
+    """
+
+    __tablename__ = "shopping_list_cleanup_batches"
+
+    id: FilterableColumn[GUID] = mapped_column(GUID, primary_key=True, default=GUID.generate)
+
+    group_id: FilterableColumn[GUID] = mapped_column(GUID, ForeignKey("groups.id"), nullable=False, index=True)
+    household_id: FilterableColumn[GUID] = mapped_column(
+        GUID, ForeignKey("households.id"), nullable=False, index=True
+    )
+
+    # The list the items belonged to. Kept nullable so the batch (and its audit trail) survives
+    # if the shopping list itself is deleted while the batch is still inside the undo window.
+    shopping_list_id: FilterableColumn[GUID | None] = mapped_column(
+        GUID, ForeignKey("shopping_lists.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    shopping_list_name: FilterableColumn[str | None] = mapped_column(String)
+
+    source: FilterableColumn[str] = mapped_column(String, nullable=False)
+    """`manual` or `scheduled`"""
+
+    status: FilterableColumn[ShoppingListCleanupBatchStatus] = mapped_column(
+        Enum(ShoppingListCleanupBatchStatus, native_enum=False, length=32),
+        nullable=False,
+        default=ShoppingListCleanupBatchStatus.pending,
+        index=True,
+    )
+
+    expires_at: FilterableColumn[datetime] = mapped_column(NaiveDateTime, nullable=False, index=True)
+    restored_at: FilterableColumn[datetime | None] = mapped_column(NaiveDateTime, nullable=True)
+    purged_at: FilterableColumn[datetime | None] = mapped_column(NaiveDateTime, nullable=True)
+
+    archived_items: Mapped[list[ArchivedShoppingListItem]] = orm.relationship(
+        "ArchivedShoppingListItem",
+        back_populates="batch",
+        cascade="all, delete, delete-orphan",
+    )
+
+    @property
+    def item_count(self) -> int:
+        return len(self.archived_items)
+
+    @auto_init()
+    def __init__(self, **_) -> None:
+        pass
+
+
+class ArchivedShoppingListItemRecipeReference(BaseMixins, SqlAlchemyBase):
+    """Snapshot of a ShoppingListItemRecipeReference, kept for the lifetime of the cleanup batch."""
+
+    __tablename__ = "archived_shopping_list_item_recipe_reference"
+    id: FilterableColumn[GUID] = mapped_column(GUID, primary_key=True, default=GUID.generate)
+
+    archived_item_id: FilterableColumn[GUID] = mapped_column(
+        GUID, ForeignKey("archived_shopping_list_items.id"), nullable=False, index=True
+    )
+    archived_item: Mapped[ArchivedShoppingListItem] = orm.relationship(
+        "ArchivedShoppingListItem", back_populates="recipe_references"
+    )
+
+    recipe_id: FilterableColumn[GUID | None] = mapped_column(GUID, ForeignKey("recipes.id"), index=True)
+    recipe: Mapped[RecipeModel | None] = orm.relationship("RecipeModel")
+    recipe_quantity: FilterableColumn[float] = mapped_column(Float, nullable=False)
+    recipe_scale: FilterableColumn[float] = mapped_column(Float, default=1)
+    recipe_note: FilterableColumn[str | None] = mapped_column(String)
+
+    group_id: AssociationProxy[GUID] = association_proxy("archived_item", "group_id")
+    household_id: AssociationProxy[GUID] = association_proxy("archived_item", "household_id")
+
+    @auto_init()
+    def __init__(self, **_) -> None:
+        pass
+
+
+class ArchivedShoppingListItemExtras(BaseMixins, SqlAlchemyBase):
+    """Snapshot of a ShoppingListItemExtras row, kept for the lifetime of the cleanup batch."""
+
+    __tablename__ = "archived_shopping_list_item_extras"
+    id: FilterableColumn[int] = mapped_column(Integer, primary_key=True)
+
+    archived_item_id: FilterableColumn[GUID] = mapped_column(
+        GUID, ForeignKey("archived_shopping_list_items.id"), nullable=False, index=True
+    )
+    archived_item: Mapped[ArchivedShoppingListItem] = orm.relationship(
+        "ArchivedShoppingListItem", back_populates="extras"
+    )
+
+    key_name: FilterableColumn[str | None] = mapped_column(String)
+    value: FilterableColumn[str | None] = mapped_column(String)
+
+    @auto_init()
+    def __init__(self, **_) -> None:
+        pass
+
+
+class ArchivedShoppingListItem(SqlAlchemyBase, BaseMixins):
+    """
+    A snapshot of a shopping list item captured when its cleanup batch was created.
+
+    The original item row is deleted and its data copied here, including its original id, so a
+    restore can put the same row back (including recipe references and extras) unless a conflicting
+    same-named item has appeared on the target list in the meantime.
+    """
+
+    __tablename__ = "archived_shopping_list_items"
+
+    id: FilterableColumn[GUID] = mapped_column(GUID, primary_key=True, default=GUID.generate)
+
+    batch_id: FilterableColumn[GUID] = mapped_column(
+        GUID, ForeignKey("shopping_list_cleanup_batches.id"), nullable=False, index=True
+    )
+    batch: Mapped[ShoppingListCleanupBatch] = orm.relationship(
+        "ShoppingListCleanupBatch", back_populates="archived_items"
+    )
+
+    group_id: FilterableColumn[GUID] = mapped_column(GUID, ForeignKey("groups.id"), nullable=False, index=True)
+    household_id: FilterableColumn[GUID] = mapped_column(
+        GUID, ForeignKey("households.id"), nullable=False, index=True
+    )
+
+    # Snapshot of the original item's primary key and list placement.
+    original_item_id: FilterableColumn[GUID] = mapped_column(GUID, nullable=False, index=True)
+    shopping_list_id: FilterableColumn[GUID | None] = mapped_column(
+        GUID, ForeignKey("shopping_lists.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    is_ingredient: FilterableColumn[bool | None] = mapped_column(Boolean, default=True)
+    position: FilterableColumn[int] = mapped_column(Integer, nullable=False, default=0)
+    checked: FilterableColumn[bool | None] = mapped_column(Boolean, default=False)
+    quantity: FilterableColumn[float | None] = mapped_column(Float, default=1)
+    note: FilterableColumn[str | None] = mapped_column(String)
+    is_food: FilterableColumn[bool | None] = mapped_column(Boolean, default=False)
+
+    unit_id: FilterableColumn[GUID | None] = mapped_column(GUID, ForeignKey("ingredient_units.id"))
+    unit: Mapped[IngredientUnitModel | None] = orm.relationship(IngredientUnitModel, uselist=False)
+
+    food_id: FilterableColumn[GUID | None] = mapped_column(GUID, ForeignKey("ingredient_foods.id"))
+    food: Mapped[IngredientFoodModel | None] = orm.relationship(IngredientFoodModel, uselist=False)
+
+    label_id: FilterableColumn[GUID | None] = mapped_column(GUID, ForeignKey("multi_purpose_labels.id"))
+    label: Mapped[MultiPurposeLabel | None] = orm.relationship(MultiPurposeLabel, uselist=False)
+
+    extras: Mapped[list[ArchivedShoppingListItemExtras]] = orm.relationship(
+        ArchivedShoppingListItemExtras,
+        back_populates="archived_item",
+        cascade="all, delete, delete-orphan",
+    )
+
+    recipe_references: Mapped[list[ArchivedShoppingListItemRecipeReference]] = orm.relationship(
+        ArchivedShoppingListItemRecipeReference,
+        back_populates="archived_item",
+        cascade="all, delete, delete-orphan",
+    )
+
+    status: FilterableColumn[ArchivedShoppingListItemStatus] = mapped_column(
+        Enum(ArchivedShoppingListItemStatus, native_enum=False, length=32),
+        nullable=False,
+        default=ArchivedShoppingListItemStatus.archived,
+        index=True,
+    )
+
     @auto_init()
     def __init__(self, **_) -> None:
         pass

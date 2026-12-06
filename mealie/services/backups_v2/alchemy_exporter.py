@@ -62,6 +62,8 @@ class AlchemyExporter(BaseService):
         "date_updated",
         "timestamp",
         "expires_at",
+        "restored_at",
+        "purged_at",
         "locked_at",
         "last_made",
         "completed_date",

@@ -1,16 +1,20 @@
 from collections.abc import Iterable
+from functools import cached_property
 from typing import cast
 
 from pydantic import UUID4
 from sqlalchemy import select
+from sqlalchemy.orm import joinedload, selectinload
 
 from mealie.core.exceptions import UnexpectedNone
+from mealie.db.models.household.shopping_list import ShoppingListCleanupBatch, ShoppingListItem
 from mealie.db.models.recipe.ingredient import RecipeIngredientModel
 from mealie.repos.all_repositories import get_repositories
 from mealie.repos.repository_factory import AllRepositories
 from mealie.routes._base.permissions import not_found
 from mealie.schema.household.group_shopping_list import (
     ShoppingListAddRecipeParamsBulk,
+    ShoppingListCleanupSource,
     ShoppingListCreate,
     ShoppingListItemBase,
     ShoppingListItemCreate,
@@ -31,6 +35,7 @@ from mealie.schema.recipe.recipe_ingredient import (
     RecipeIngredient,
 )
 from mealie.schema.response.pagination import OrderDirection, PaginationQuery
+from mealie.services.household_services.shopping_list_cleanup import ShoppingListCleanupService
 from mealie.services.parser_services._base import DataMatcher
 from mealie.services.parser_services.parser_utils import UnitConverter, merge_quantity_and_unit
 
@@ -45,6 +50,10 @@ class ShoppingListService:
         self.list_item_refs = repos.group_shopping_list_item_references
         self.list_refs = repos.group_shopping_list_recipe_refs
         self.data_matcher = DataMatcher(self.repos, food_fuzzy_match_threshold=self.DEFAULT_FOOD_FUZZY_MATCH_THRESHOLD)
+
+    @cached_property
+    def cleanup_service(self) -> ShoppingListCleanupService:
+        return ShoppingListCleanupService(self.repos)
 
     def _unit_of(self, item: ShoppingListItemBase) -> IngredientUnitOut | IngredientUnitCreate | None:
         """The item's unit, looked up by id when only the id is set."""
@@ -422,6 +431,35 @@ class ShoppingListService:
 
         return ShoppingListItemsCollectionOut(created_items=[], updated_items=[], deleted_items=deleted_items)
 
+    def cleanup_checked_items(
+        self, shopping_list_id: UUID4
+    ) -> ShoppingListCleanupBatch | None:
+        """
+        Archive every checked item on a list into one undo-able cleanup batch.
+
+        This is the manual counterpart of the scheduled trim and uses the same archive path,
+        so both follow the same pending -> restored/purged state rules.
+        """
+        if self.shopping_lists.get_one(shopping_list_id) is None:
+            raise not_found()
+
+        stmt = (
+            select(ShoppingListItem)
+            .where(ShoppingListItem.shopping_list_id == shopping_list_id)
+            .where(ShoppingListItem.checked == True)  # noqa: E712 - SQLAlchemy boolean comparison
+            .options(
+                selectinload(ShoppingListItem.extras),
+                selectinload(ShoppingListItem.recipe_references),
+                selectinload(ShoppingListItem.food),
+                selectinload(ShoppingListItem.unit),
+                selectinload(ShoppingListItem.label),
+                joinedload(ShoppingListItem.shopping_list),
+            )
+        )
+        checked_items = list(self.repos.session.execute(stmt).unique().scalars().all())
+        return self.cleanup_service.archive_items(
+            checked_items, source=ShoppingListCleanupSource.manual
+        )
     def get_shopping_list_items_from_recipe(
         self,
         list_id: UUID4,

@@ -283,6 +283,19 @@ class AppSettings(AppLoggingSettings):
         return ScheduleTime(utc_time.hour, utc_time.minute)
 
     # ===============================================
+    # Shopping List Configuration
+
+    SHOPPING_LIST_CLEANUP_UNDO_DAYS: int = 7
+    """Number of days a shopping list cleanup batch can be undone before its archived items are purged"""
+
+    @field_validator("SHOPPING_LIST_CLEANUP_UNDO_DAYS")
+    @classmethod
+    def validate_shopping_list_cleanup_undo_days(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("SHOPPING_LIST_CLEANUP_UNDO_DAYS must be at least 1 day")
+        return v
+
+    # ===============================================
     # Security Configuration
 
     SECURITY_MAX_LOGIN_ATTEMPTS: int = 5

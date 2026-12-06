@@ -19,7 +19,9 @@ from mealie.db.models.household.mealplan import GroupMealPlan, GroupMealPlanRule
 from mealie.db.models.household.preferences import HouseholdPreferencesModel
 from mealie.db.models.household.recipe_action import GroupRecipeAction
 from mealie.db.models.household.shopping_list import (
+    ArchivedShoppingListItem,
     ShoppingList,
+    ShoppingListCleanupBatch,
     ShoppingListItem,
     ShoppingListItemRecipeReference,
     ShoppingListMultiPurposeLabel,
@@ -51,6 +53,8 @@ from mealie.schema.group.group_preferences import GroupPreferencesOut
 from mealie.schema.household.group_events import GroupEventNotifierOut
 from mealie.schema.household.group_recipe_action import GroupRecipeActionOut
 from mealie.schema.household.group_shopping_list import (
+    ArchivedShoppingListItemOut,
+    ShoppingListCleanupBatchOut,
     ShoppingListItemOut,
     ShoppingListItemRecipeRefOut,
     ShoppingListMultiPurposeLabelOut,
@@ -79,7 +83,11 @@ from .repository_generic import GroupRepositoryGeneric, HouseholdRepositoryGener
 from .repository_group import RepositoryGroup
 from .repository_meals import RepositoryMeals
 from .repository_recipes import RepositoryRecipes
-from .repository_shopping_list import RepositoryShoppingList
+from .repository_shopping_list import (
+    RepositoryArchivedShoppingListItems,
+    RepositoryShoppingList,
+    RepositoryShoppingListCleanupBatches,
+)
 from .repository_users import RepositoryUserRatings, RepositoryUsers
 
 PK_ID = "id"
@@ -534,6 +542,28 @@ class AllRepositories:
     def group_multi_purpose_labels(self) -> RepositoryMultiPurposeLabels:
         return RepositoryMultiPurposeLabels(
             self.session, PK_ID, MultiPurposeLabel, MultiPurposeLabelOut, group_id=self.group_id
+        )
+
+    @cached_property
+    def shopping_list_cleanup_batches(self) -> RepositoryShoppingListCleanupBatches:
+        return RepositoryShoppingListCleanupBatches(
+            self.session,
+            PK_ID,
+            ShoppingListCleanupBatch,
+            ShoppingListCleanupBatchOut,
+            group_id=self.group_id,
+            household_id=self.household_id,
+        )
+
+    @cached_property
+    def archived_shopping_list_items(self) -> RepositoryArchivedShoppingListItems:
+        return RepositoryArchivedShoppingListItems(
+            self.session,
+            PK_ID,
+            ArchivedShoppingListItem,
+            ArchivedShoppingListItemOut,
+            group_id=self.group_id,
+            household_id=self.household_id,
         )
 
     # ================================================================

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import UUID4, ConfigDict, field_validator, model_validator
@@ -8,7 +9,9 @@ from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
 
 from mealie.db.models.household import (
+    ArchivedShoppingListItem,
     ShoppingList,
+    ShoppingListCleanupBatch,
     ShoppingListItem,
     ShoppingListMultiPurposeLabel,
     ShoppingListRecipeReference,
@@ -268,3 +271,108 @@ class ShoppingListAddRecipeParamsBulk(ShoppingListAddRecipeParams):
 
 class ShoppingListRemoveRecipeParams(MealieModel):
     recipe_decrement_quantity: float = 1
+
+
+class ShoppingListCleanupSource(StrEnum):
+    manual = "manual"
+    scheduled = "scheduled"
+
+
+class ShoppingListCleanupBatchStatusOut(StrEnum):
+    pending = "pending"
+    restored = "restored"
+    purged = "purged"
+
+
+class ArchivedShoppingListItemStatusOut(StrEnum):
+    archived = "archived"
+    restored = "restored"
+    skipped_conflict = "skipped_conflict"
+
+
+class ArchivedShoppingListItemOut(ShoppingListItemBase, MealieOutModel):
+    """A shopping list item held inside a cleanup batch's undo window."""
+
+    id: UUID4
+    """the archived row's own id (distinct from the original item id)"""
+
+    original_item_id: UUID4
+    """the id the item had when it lived on the shopping list"""
+
+    # nullable: the original list may have been deleted while the batch was inside the undo window
+    shopping_list_id: UUID4 | None = None  # type: ignore[assignment]
+
+    group_id: UUID4
+    household_id: UUID4
+    batch_id: UUID4
+
+    food: IngredientFoodOut | None = None
+    label: MultiPurposeLabelSummary | None = None
+    unit: IngredientUnitOut | None = None
+
+    recipe_references: list[ShoppingListItemRecipeRefOut] = []
+    status: ArchivedShoppingListItemStatusOut
+
+    created_at: datetime | None = None
+    updated_at: datetime | None = UpdatedAtField(None)
+
+    model_config = ConfigDict(from_attributes=True)
+
+    @classmethod
+    def loader_options(cls) -> list[LoaderOption]:
+        return [
+            selectinload(ArchivedShoppingListItem.extras),
+            selectinload(ArchivedShoppingListItem.food).options(*IngredientFoodOut.loader_options()),
+            joinedload(ArchivedShoppingListItem.label),
+            joinedload(ArchivedShoppingListItem.unit).options(*IngredientUnitOut.loader_options()),
+            selectinload(ArchivedShoppingListItem.recipe_references),
+        ]
+
+
+class ShoppingListCleanupBatchSummary(MealieOutModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID4
+    group_id: UUID4
+    household_id: UUID4
+    shopping_list_id: UUID4 | None
+    shopping_list_name: str | None
+    source: ShoppingListCleanupSource
+    status: ShoppingListCleanupBatchStatusOut
+    item_count: int
+    expires_at: datetime
+    restored_at: datetime | None = None
+    purged_at: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = UpdatedAtField(None)
+
+    @classmethod
+    def loader_options(cls) -> list[LoaderOption]:
+        # item_count is derived from the relationship, so it has to be loaded for summaries too
+        return [selectinload(ShoppingListCleanupBatch.archived_items)]
+
+
+class ShoppingListCleanupBatchPagination(PaginationBase):
+    items: list[ShoppingListCleanupBatchSummary]
+
+
+class ShoppingListCleanupBatchOut(ShoppingListCleanupBatchSummary):
+    archived_items: list[ArchivedShoppingListItemOut]
+
+    model_config = ConfigDict(from_attributes=True)
+
+    @classmethod
+    def loader_options(cls) -> list[LoaderOption]:
+        return [
+            selectinload(ShoppingListCleanupBatch.archived_items).options(
+                *ArchivedShoppingListItemOut.loader_options()
+            ),
+        ]
+
+
+class ShoppingListCleanupBatchRestoreOut(MealieOutModel):
+    """Result of restoring one cleanup batch."""
+
+    batch: ShoppingListCleanupBatchOut
+    restored_items: list[ArchivedShoppingListItemOut]
+    skipped_items: list[ArchivedShoppingListItemOut]

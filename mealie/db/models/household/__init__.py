@@ -7,7 +7,13 @@ from .mealplan import GroupMealPlan, GroupMealPlanRules
 from .preferences import HouseholdPreferencesModel
 from .recipe_action import GroupRecipeAction
 from .shopping_list import (
+    ArchivedShoppingListItem,
+    ArchivedShoppingListItemExtras,
+    ArchivedShoppingListItemRecipeReference,
+    ArchivedShoppingListItemStatus,
     ShoppingList,
+    ShoppingListCleanupBatch,
+    ShoppingListCleanupBatchStatus,
     ShoppingListExtras,
     ShoppingListItem,
     ShoppingListItemRecipeReference,
@@ -27,7 +33,13 @@ __all__ = [
     "HouseholdPreferencesModel",
     "HouseholdToRecipe",
     "GroupRecipeAction",
+    "ArchivedShoppingListItem",
+    "ArchivedShoppingListItemExtras",
+    "ArchivedShoppingListItemRecipeReference",
+    "ArchivedShoppingListItemStatus",
     "ShoppingList",
+    "ShoppingListCleanupBatch",
+    "ShoppingListCleanupBatchStatus",
     "ShoppingListExtras",
     "ShoppingListItem",
     "ShoppingListItemRecipeReference",

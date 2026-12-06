@@ -139,6 +139,7 @@ async def start_scheduler():
         tasks.purge_group_data_exports,
         tasks.create_mealplan_timeline_events,
         tasks.delete_old_checked_list_items,
+        tasks.purge_expired_shopping_list_cleanup_batches,
     )
 
     SchedulerRegistry.register_minutely(
