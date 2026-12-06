@@ -25,6 +25,12 @@ from mealie.schema.household.group_shopping_list import (
     ShoppingListSummary,
     ShoppingListUpdate,
 )
+from mealie.schema.household.shopping_list_receipt import (
+    ShoppingListReceiptConfirm,
+    ShoppingListReceiptConfirmOut,
+    ShoppingListReceiptMatchOut,
+    ShoppingListReceiptMatchRequest,
+)
 from mealie.schema.response.pagination import PaginationQuery
 from mealie.schema.response.responses import SuccessResponse
 from mealie.services.event_bus_service.event_types import (
@@ -33,6 +39,7 @@ from mealie.services.event_bus_service.event_types import (
     EventShoppingListItemBulkData,
     EventTypes,
 )
+from mealie.services.household_services.shopping_list_receipt import ShoppingListReceiptService
 from mealie.services.household_services.shopping_lists import ShoppingListService
 
 item_router = APIRouter(prefix="/households/shopping/items", tags=["Households: Shopping List Items"])
@@ -163,6 +170,10 @@ class ShoppingListController(BaseCrudController):
         return ShoppingListService(self.repos)
 
     @cached_property
+    def receipt_service(self):
+        return ShoppingListReceiptService(self.repos)
+
+    @cached_property
     def repo(self):
         return self.repos.group_shopping_lists
 
@@ -289,3 +300,31 @@ class ShoppingListController(BaseCrudController):
 
         publish_list_item_events(self.publish_event, items)
         return shopping_list
+
+    # =======================================================================
+    # Receipt Check-Off
+
+    @router.post("/{item_id}/receipt/match", response_model=ShoppingListReceiptMatchOut)
+    def match_receipt(self, item_id: UUID4, data: ShoppingListReceiptMatchRequest):
+        """
+        Preview explainable candidate matches between recorded receipt OCR/model lines
+        and this list. Read-only: the list is never changed here.
+        """
+
+        return self.receipt_service.match_receipt(item_id, data)
+
+    @router.post("/{item_id}/receipt/confirm", response_model=ShoppingListReceiptConfirmOut)
+    def confirm_receipt(self, item_id: UUID4, data: ShoppingListReceiptConfirm):
+        """
+        Check off the user-confirmed matches. Idempotent per receipt id: confirming
+        the same receipt again reports the current state without changing anything.
+        """
+
+        result = self.receipt_service.confirm_receipt(item_id, data)
+        if result.checked_items and not result.already_processed:
+            publish_list_item_events(
+                self.publish_event,
+                ShoppingListItemsCollectionOut(updated_items=result.checked_items),
+            )
+
+        return result

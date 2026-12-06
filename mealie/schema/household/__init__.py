@@ -66,6 +66,17 @@ from .household_preferences import (
 )
 from .household_statistics import HouseholdStatistics
 from .invite_token import EmailInvitation, EmailInvitationResponse, InviteTokenCreate, InviteTokenOut, InviteTokenSave
+from .shopping_list_receipt import (
+    ShoppingListReceiptConfirm,
+    ShoppingListReceiptConfirmItem,
+    ShoppingListReceiptConfirmOut,
+    ShoppingListReceiptLine,
+    ShoppingListReceiptLineMatch,
+    ShoppingListReceiptMatchCandidate,
+    ShoppingListReceiptMatchOut,
+    ShoppingListReceiptMatchRequest,
+    ShoppingListReceiptUnitConversion,
+)
 from .webhook import WebhookCreate, WebhookOut, WebhookPagination, WebhookSave, WebhookType
 
 __all__ = [
@@ -135,4 +146,13 @@ __all__ = [
     "InviteTokenOut",
     "InviteTokenSave",
     "SetPermissions",
+    "ShoppingListReceiptConfirm",
+    "ShoppingListReceiptConfirmItem",
+    "ShoppingListReceiptConfirmOut",
+    "ShoppingListReceiptLine",
+    "ShoppingListReceiptLineMatch",
+    "ShoppingListReceiptMatchCandidate",
+    "ShoppingListReceiptMatchOut",
+    "ShoppingListReceiptMatchRequest",
+    "ShoppingListReceiptUnitConversion",
 ]

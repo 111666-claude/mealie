@@ -472,6 +472,16 @@ def households_shopping_lists_item_id_label_settings(item_id):
     return f"{prefix}/households/shopping/lists/{item_id}/label-settings"
 
 
+def households_shopping_lists_item_id_receipt_confirm(item_id):
+    """`/api/households/shopping/lists/{item_id}/receipt/confirm`"""
+    return f"{prefix}/households/shopping/lists/{item_id}/receipt/confirm"
+
+
+def households_shopping_lists_item_id_receipt_match(item_id):
+    """`/api/households/shopping/lists/{item_id}/receipt/match`"""
+    return f"{prefix}/households/shopping/lists/{item_id}/receipt/match"
+
+
 def households_shopping_lists_item_id_recipe(item_id):
     """`/api/households/shopping/lists/{item_id}/recipe`"""
     return f"{prefix}/households/shopping/lists/{item_id}/recipe"
