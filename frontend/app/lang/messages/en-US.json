@@ -311,6 +311,24 @@
       }
     }
   },
+  "glossary": {
+    "title": "Terminology Glossary",
+    "description": "Preferred translations for the ingredients and words your household uses. AI recipe translations apply these exact terms while keeping ingredient IDs, quantities, units, and step references unchanged.",
+    "scope-hint": "These terms apply to this household only. After saving, the next AI translation uses the new version.",
+    "version": "Version {version}",
+    "source-term": "Source term",
+    "target-term": "Preferred translation",
+    "language": "Language",
+    "language-hint": "ISO code or tag such as zh or de-DE; leave empty for every language.",
+    "note": "Note",
+    "add-entry": "Add term",
+    "remove-entry": "Remove",
+    "save": "Save glossary",
+    "saved": "Glossary saved. The next translation uses this version.",
+    "save-failed": "Could not save the glossary.",
+    "load-failed": "Could not load the household glossary.",
+    "empty": "No glossary terms yet. Add the names your household wants the AI to use."
+  },
   "household": {
     "household": "Household",
     "households": "Households",

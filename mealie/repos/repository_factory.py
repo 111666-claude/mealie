@@ -12,6 +12,7 @@ from mealie.db.models.group.exports import GroupDataExportsModel
 from mealie.db.models.group.preferences import GroupPreferencesModel
 from mealie.db.models.household.cookbook import CookBook
 from mealie.db.models.household.events import GroupEventNotifierModel
+from mealie.db.models.household.glossary import HouseholdGlossary, HouseholdGlossaryEntry
 from mealie.db.models.household.household import Household
 from mealie.db.models.household.household_to_recipe import HouseholdToRecipe
 from mealie.db.models.household.invite_tokens import GroupInviteToken
@@ -58,6 +59,7 @@ from mealie.schema.household.group_shopping_list import (
     ShoppingListRecipeRefOut,
 )
 from mealie.schema.household.household import HouseholdOut, HouseholdRecipeOut
+from mealie.schema.household.household_glossary import GlossaryEntryOut, HouseholdGlossaryOut
 from mealie.schema.household.household_preferences import HouseholdPreferencesOut
 from mealie.schema.household.invite_token import InviteTokenOut
 from mealie.schema.household.webhook import WebhookOut
@@ -408,6 +410,30 @@ class AllRepositories:
             PK_HOUSEHOLD_ID,
             HouseholdPreferencesModel,
             HouseholdPreferencesOut,
+            group_id=self.group_id,
+            household_id=self.household_id,
+        )
+
+    @cached_property
+    def household_glossary(self) -> HouseholdRepositoryGeneric[HouseholdGlossaryOut, HouseholdGlossary]:
+        return HouseholdRepositoryGeneric(
+            self.session,
+            PK_ID,
+            HouseholdGlossary,
+            HouseholdGlossaryOut,
+            group_id=self.group_id,
+            household_id=self.household_id,
+        )
+
+    @cached_property
+    def household_glossary_entries(
+        self,
+    ) -> HouseholdRepositoryGeneric[GlossaryEntryOut, HouseholdGlossaryEntry]:
+        return HouseholdRepositoryGeneric(
+            self.session,
+            PK_ID,
+            HouseholdGlossaryEntry,
+            GlossaryEntryOut,
             group_id=self.group_id,
             household_id=self.household_id,
         )

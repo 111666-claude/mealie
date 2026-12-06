@@ -12,6 +12,12 @@ from .recipe import (
     OpenAIRecipeNutrition,
 )
 from .recipe_ingredient import OpenAIIngredient, OpenAIIngredients
+from .translation import (
+    OpenAIRecipeTranslation,
+    OpenAITranslatedIngredient,
+    OpenAITranslatedInstruction,
+    OpenAITranslationItem,
+)
 
 __all__ = [
     "OpenAIOrganizers",
@@ -25,5 +31,9 @@ __all__ = [
     "OpenAIRecipeInstruction",
     "OpenAIRecipeNotes",
     "OpenAIRecipeNutrition",
+    "OpenAIRecipeTranslation",
+    "OpenAITranslatedIngredient",
+    "OpenAITranslatedInstruction",
+    "OpenAITranslationItem",
     "OpenAIText",
 ]

@@ -1,0 +1,28 @@
+{
+  "name": "纯素 Tzatziki",
+  "description": "清爽的纯素蘸酱。",
+  "recipe_yield": null,
+  "total_time": null,
+  "prep_time": null,
+  "perform_time": null,
+  "ingredients": [
+    {
+      "id": "aaaaaaaa-0001-4000-8000-000000000001",
+      "title": null,
+      "text": "",
+      "quantity": null,
+      "unit": null,
+      "food": null
+    }
+  ],
+  "instructions": [
+    {
+      "id": "bbbbbbbb-0001-4000-8000-000000000001",
+      "title": null,
+      "text": "搅拌。",
+      "ingredient_reference_ids": [],
+      "note_reference_ids": []
+    }
+  ],
+  "notes": []
+}

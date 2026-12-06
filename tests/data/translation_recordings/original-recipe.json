@@ -1,0 +1,52 @@
+{
+  "name": "Veganes Tzatziki",
+  "description": "Erfrischender veganer Dip mit Sojajoghurt und Honig.",
+  "recipeYield": "4 Portionen",
+  "totalTime": "PT10M",
+  "recipeIngredient": [
+    {
+      "referenceId": "aaaaaaaa-0001-4000-8000-000000000001",
+      "title": null,
+      "quantity": 500,
+      "unit": { "name": "g", "abbreviation": "g", "useAbbreviation": true, "fraction": false },
+      "food": { "name": "Sojajoghurt" },
+      "note": "",
+      "display": "500 g Sojajoghurt"
+    },
+    {
+      "referenceId": "aaaaaaaa-0002-4000-8000-000000000002",
+      "title": null,
+      "quantity": 2,
+      "unit": { "name": "EL", "abbreviation": "EL", "useAbbreviation": true, "fraction": true },
+      "food": { "name": "Honig" },
+      "note": "",
+      "display": "2 EL Honig"
+    }
+  ],
+  "recipeInstructions": [
+    {
+      "id": "bbbbbbbb-0001-4000-8000-000000000001",
+      "title": null,
+      "text": "Sojajoghurt und Honig in einer Schüssel glatt verrühren.",
+      "ingredientReferences": [
+        { "referenceId": "aaaaaaaa-0001-4000-8000-000000000001" },
+        { "referenceId": "aaaaaaaa-0002-4000-8000-000000000002" }
+      ],
+      "noteReferences": []
+    },
+    {
+      "id": "bbbbbbbb-0002-4000-8000-000000000002",
+      "title": null,
+      "text": "Bis zum Servieren im Kühlschrank kalt stellen.",
+      "ingredientReferences": [],
+      "noteReferences": []
+    }
+  ],
+  "notes": [
+    {
+      "referenceId": "cccccccc-0001-4000-8000-000000000001",
+      "title": "Tipp",
+      "text": "Mit frischen Beeren garnieren."
+    }
+  ]
+}

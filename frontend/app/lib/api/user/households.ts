@@ -12,6 +12,11 @@ import type {
   InviteTokenOut,
   HouseholdSummary,
   HouseholdRecipeSummary,
+  HouseholdGlossaryOut,
+  HouseholdGlossaryUpdate,
+  GlossaryEntryCreate,
+  GlossaryEntryOut,
+  GlossaryEntryUpdate,
 } from "~/lib/api/types/household";
 
 const prefix = "/api";
@@ -25,6 +30,10 @@ const routes = {
   preferences: `${prefix}/households/preferences`,
   statistics: `${prefix}/households/statistics`,
   invitation: `${prefix}/households/invitations`,
+
+  glossary: `${prefix}/households/glossary`,
+  glossaryEntries: `${prefix}/households/glossary/entries`,
+  glossaryEntriesId: (entryId: string | number) => `${prefix}/households/glossary/entries/${entryId}`,
 
   householdsId: (id: string | number) => `${prefix}/groups/households/${id}`,
   householdsSelfRecipesSlug: (recipeSlug: string) => `${prefix}/households/self/recipes/${recipeSlug}`,
@@ -63,5 +72,33 @@ export class HouseholdAPI extends BaseCRUDAPIReadOnly<HouseholdSummary> {
 
   async statistics() {
     return await this.requests.get<HouseholdStatistics>(routes.statistics);
+  }
+
+  // ==========================================================================
+  // Household terminology glossary
+  // ==========================================================================
+
+  async getGlossary() {
+    return await this.requests.get<HouseholdGlossaryOut>(routes.glossary);
+  }
+
+  async saveGlossary(payload: HouseholdGlossaryUpdate) {
+    return await this.requests.put<HouseholdGlossaryOut, HouseholdGlossaryUpdate>(routes.glossary, payload);
+  }
+
+  async listGlossaryEntries() {
+    return await this.requests.get<GlossaryEntryOut[]>(routes.glossaryEntries);
+  }
+
+  async createGlossaryEntry(payload: GlossaryEntryCreate) {
+    return await this.requests.post<GlossaryEntryOut, GlossaryEntryCreate>(routes.glossaryEntries, payload);
+  }
+
+  async updateGlossaryEntry(entryId: string | number, payload: GlossaryEntryUpdate) {
+    return await this.requests.put<GlossaryEntryOut, GlossaryEntryUpdate>(routes.glossaryEntriesId(entryId), payload);
+  }
+
+  async deleteGlossaryEntry(entryId: string | number) {
+    return await this.requests.delete<GlossaryEntryOut>(routes.glossaryEntriesId(entryId));
   }
 }

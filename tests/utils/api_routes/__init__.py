@@ -101,6 +101,10 @@ households_cookbooks = "/api/households/cookbooks"
 """`/api/households/cookbooks`"""
 households_events_notifications = "/api/households/events/notifications"
 """`/api/households/events/notifications`"""
+households_glossary = "/api/households/glossary"
+"""`/api/households/glossary`"""
+households_glossary_entries = "/api/households/glossary/entries"
+"""`/api/households/glossary/entries`"""
 households_invitations = "/api/households/invitations"
 """`/api/households/invitations`"""
 households_invitations_email = "/api/households/invitations/email"
@@ -201,6 +205,8 @@ recipes_test_scrape_url = "/api/recipes/test-scrape-url"
 """`/api/recipes/test-scrape-url`"""
 recipes_timeline_events = "/api/recipes/timeline/events"
 """`/api/recipes/timeline/events`"""
+recipes_translate = "/api/recipes/translate"
+"""`/api/recipes/translate`"""
 shared_recipes = "/api/shared/recipes"
 """`/api/shared/recipes`"""
 units = "/api/units"
@@ -425,6 +431,11 @@ def households_events_notifications_item_id(item_id):
 def households_events_notifications_item_id_test(item_id):
     """`/api/households/events/notifications/{item_id}/test`"""
     return f"{prefix}/households/events/notifications/{item_id}/test"
+
+
+def households_glossary_entries_entry_id(entry_id):
+    """`/api/households/glossary/entries/{entry_id}`"""
+    return f"{prefix}/households/glossary/entries/{entry_id}"
 
 
 def households_mealplans_ical_token(token):

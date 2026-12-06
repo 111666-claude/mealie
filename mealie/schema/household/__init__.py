@@ -57,6 +57,16 @@ from .household import (
     HouseholdUpdate,
     HouseholdUserSummary,
 )
+from .household_glossary import (
+    GlossaryEntryCreate,
+    GlossaryEntryOut,
+    GlossaryEntrySave,
+    GlossaryEntryUpdate,
+    GlossarySnapshot,
+    GlossaryTerm,
+    HouseholdGlossaryOut,
+    HouseholdGlossaryUpdate,
+)
 from .household_permissions import SetPermissions
 from .household_preferences import (
     HouseholdPreferencesCreate,
@@ -135,4 +145,12 @@ __all__ = [
     "InviteTokenOut",
     "InviteTokenSave",
     "SetPermissions",
+    "GlossaryEntryCreate",
+    "GlossaryEntryOut",
+    "GlossaryEntrySave",
+    "GlossaryEntryUpdate",
+    "GlossarySnapshot",
+    "GlossaryTerm",
+    "HouseholdGlossaryOut",
+    "HouseholdGlossaryUpdate",
 ]

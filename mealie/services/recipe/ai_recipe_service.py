@@ -7,6 +7,7 @@ from fastapi import UploadFile
 
 from mealie.core.dependencies.dependencies import get_temporary_path
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
+from mealie.services.household_services.household_glossary_service import HouseholdGlossaryService
 from mealie.services.openai import OpenAIService
 from mealie.services.scraper.scraper import finalize_scraped_recipe
 
@@ -25,6 +26,7 @@ from .import_workflow import (
     WorkflowOptions,
 )
 from .import_workflow.exceptions import NoRecipeDataError
+from .import_workflow.translation_core import TranslationDraftError
 from .recipe_data_service import RecipeDataService
 from .recipe_service import RecipeService
 
@@ -114,6 +116,11 @@ class AIRecipeService(RecipeService):
         ai_service = OpenAIService(self.repos)
         self._validate_providers(ai_service, has_images=bool(workflow_input.images))
 
+        # Load the household glossary once per run from the scoped repositories, so the
+        # translation applies the current revision (an update made after the previous run is
+        # picked up here) and the terms never leak across households.
+        glossary = HouseholdGlossaryService(self.repos).get_snapshot()
+
         ctx = WorkflowContext(
             input=workflow_input,
             options=WorkflowOptions(
@@ -126,9 +133,17 @@ class AIRecipeService(RecipeService):
             translator=self.translator,
             ai=ai_service,
             on_progress=on_progress,
+            glossary=glossary,
         )
 
         result = await RecipeImportWorkflow().run(ctx)
+
+        # A rejected translation is a recoverable draft error, not a silent fallback to the
+        # untranslated recipe: the step kept the original draft on the context and attached
+        # the report/error. Surface it before persisting anything.
+        if isinstance(ctx.translation_error, TranslationDraftError):
+            raise ctx.translation_error
+
         return await finalize_scraped_recipe(result.recipe, self.translator, on_progress=on_progress)
 
     def _document_read_error(self, filename: str, error: DocumentExtractionError | None = None) -> DocumentReadError:

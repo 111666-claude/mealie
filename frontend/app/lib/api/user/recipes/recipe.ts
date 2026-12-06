@@ -19,6 +19,8 @@ import type {
   RecipeTimelineEventIn,
   RecipeTimelineEventOut,
   RecipeTimelineEventUpdate,
+  RecipeTranslationResult,
+  RecipeTranslateRequest,
 } from "~/lib/api/types/recipe";
 import type { SSEDataEventDone, SSEDataEventMessage } from "~/lib/api/types/response";
 import type { ApiRequestInstance, PaginationData, RequestResponse } from "~/lib/api/types/non-generated";
@@ -44,6 +46,7 @@ const routes = {
   recipesCreateUrlBulk: `${prefix}/recipes/create/url/bulk`,
   recipesCreateFromZip: `${prefix}/recipes/create/zip`,
   recipesCreateWithAI: `${prefix}/recipes/create/ai/stream`,
+  recipesTranslate: `${prefix}/recipes/translate`,
   recipesCreateFromHtmlOrJson: `${prefix}/recipes/create/html-or-json/stream`,
   recipesParseIngredient: `${prefix}/parser/ingredient`,
   recipesParseIngredients: `${prefix}/parser/ingredients`,
@@ -273,6 +276,19 @@ export class RecipeAPI extends BaseCRUDAPI<RecipeCreate, RecipeOut, RecipeDraft,
     });
 
     return this.streamRecipeCreate(routes.recipesCreateWithAI, formData, onProgress);
+  }
+
+  /**
+   * Translates a recipe draft through the household glossary-aware flow. The response is
+   * always a recoverable result: a translated draft with preserved ids/quantities/units/
+   * references, or a validation_error envelope carrying the untouched original draft and
+   * the list of glossary/structure issues. The request recipe is never persisted.
+   */
+  async translateDraft(payload: RecipeTranslateRequest) {
+    return await this.requests.post<RecipeTranslationResult, RecipeTranslateRequest>(
+      routes.recipesTranslate,
+      payload,
+    );
   }
 
   async parseIngredients(parser: Parser, ingredients: Array<string>) {

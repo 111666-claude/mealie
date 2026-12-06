@@ -26,6 +26,12 @@ from mealie.schema.openai.recipe import (
     OpenAIRecipeNotes,
     OpenAIRecipeNutrition,
 )
+from mealie.schema.openai.translation import (
+    OpenAIRecipeTranslation,
+    OpenAITranslatedIngredient,
+    OpenAITranslatedInstruction,
+    OpenAITranslationItem,
+)
 from mealie.schema.recipe.recipe_organizers import TagSave
 from mealie.services.openai import OpenAINotEnabledException, OpenAIService
 from mealie.services.recipe.organizer_resolver import OrganizerResolver
@@ -102,6 +108,55 @@ def openai_recipe(recipe_name: str) -> OpenAIRecipe:
         ],
         notes=[OpenAIRecipeNotes(text=random_string())],
         nutrition=OpenAIRecipeNutrition(calories="250", protein_content="12 g"),
+    )
+
+
+def positional_translation(
+    recipe: OpenAIRecipe,
+    *,
+    name: str | None = None,
+    prep_time: str | None = None,
+    perform_time: str | None = None,
+    total_time: str | None = None,
+) -> OpenAIRecipeTranslation:
+    """
+    Builds a valid id-bearing translation response from the canned build recipe using the
+    legacy positional-id prefix, so the step correlates entries by order without needing
+    the draft's generated reference ids. Time wording defaults to absent (None); callers
+    pass translated time text explicitly.
+    """
+
+    return OpenAIRecipeTranslation(
+        name=name if name is not None else recipe.name,
+        description=recipe.description,
+        recipe_yield=recipe.recipe_yield,
+        total_time=total_time,
+        prep_time=prep_time,
+        perform_time=perform_time,
+        ingredients=[
+            OpenAITranslatedIngredient(
+                id=f"__positional_ingredient-{index + 1}",
+                title=ingredient.title,
+                text=ingredient.text,
+            )
+            for index, ingredient in enumerate(recipe.ingredients)
+        ],
+        instructions=[
+            OpenAITranslatedInstruction(
+                id=f"__positional_step-{index + 1}",
+                title=step.title,
+                text=step.text,
+            )
+            for index, step in enumerate(recipe.instructions)
+        ],
+        notes=[
+            OpenAITranslationItem(
+                id=f"__positional_note-{index + 1}",
+                title=note.title,
+                text=note.text,
+            )
+            for index, note in enumerate(recipe.notes)
+        ],
     )
 
 
@@ -1103,12 +1158,14 @@ def test_requesting_a_translation_does_not_change_the_build_request(
     messages: list[str] = []
 
     async def mock_get_response(self, prompt, message, *args, response_schema=None, **kwargs):
-        if response_schema is not OpenAIRecipe:
-            return None
-
-        messages.append(message)
-        # a fresh name each time, so the second import doesn't collide with the first
-        return openai_recipe.model_copy(update={"name": random_string()})
+        if response_schema is OpenAIRecipe:
+            messages.append(message)
+            # a fresh name each time, so the second import doesn't collide with the first
+            return openai_recipe.model_copy(update={"name": random_string()})
+        if response_schema is OpenAIRecipeTranslation:
+            messages.append(message)
+            return positional_translation(openai_recipe)
+        return None
 
     monkeypatch.setattr(OpenAIService, "get_response", mock_get_response)
 
@@ -1135,16 +1192,18 @@ def test_create_translates_in_its_own_step(
     """Translating is its own request, handed the recipe the build step produced."""
 
     translated_name = random_string()
-    translated = openai_recipe.model_copy(update={"name": translated_name})
     messages: list[str] = []
 
     async def mock_get_response(self, prompt, message, *args, response_schema=None, **kwargs):
-        if response_schema is not OpenAIRecipe:
-            return None
-
-        messages.append(message)
-        # the build step goes first, and the translate step is handed what it built
-        return translated if len(messages) > 1 else openai_recipe
+        if response_schema is OpenAIRecipe:
+            messages.append(message)
+            # the build step goes first and produces the canned recipe
+            return openai_recipe
+        if response_schema is OpenAIRecipeTranslation:
+            messages.append(message)
+            # the translate step is handed what it built and answers with id-bearing entries
+            return positional_translation(openai_recipe, name=translated_name)
+        return None
 
     monkeypatch.setattr(OpenAIService, "get_response", mock_get_response)
 
@@ -1183,16 +1242,18 @@ def test_create_structures_times_through_translation(
     """ISO times become structured durations, and survive a translation that never sees them."""
 
     built = openai_recipe.model_copy(update={"total_time": "PT1H30M", "prep_time": "overnight"})
-    # structured times are left out of the translate request, so they can't come back in the response
-    translated = openai_recipe.model_copy(update={"total_time": None, "prep_time": "la nuit"})
+    # structured times are parsed out of the built draft before translating, so the ISO
+    # duration never appears in the translate request; the translated prep wording comes back
     messages: list[str] = []
 
     async def mock_get_response(self, prompt, message, *args, response_schema=None, **kwargs):
-        if response_schema is not OpenAIRecipe:
-            return None
-
-        messages.append(message)
-        return translated if len(messages) > 1 else built
+        if response_schema is OpenAIRecipe:
+            messages.append(message)
+            return built
+        if response_schema is OpenAIRecipeTranslation:
+            messages.append(message)
+            return positional_translation(built, total_time=None, prep_time="la nuit", perform_time=None)
+        return None
 
     monkeypatch.setattr(OpenAIService, "get_response", mock_get_response)
 
@@ -1240,19 +1301,18 @@ def test_a_failed_translation_keeps_the_untranslated_recipe(
     openai_recipe: OpenAIRecipe,
     recipe_name: str,
 ):
-    """Translation is optional, so losing it beats losing the whole import."""
+    """A provider/transport failure in the optional translate step logs and skips; the import still succeeds."""
 
     messages: list[str] = []
 
     async def mock_get_response(self, prompt, message, *args, response_schema=None, **kwargs):
-        if response_schema is not OpenAIRecipe:
-            return None
-
-        messages.append(message)
-        if len(messages) > 1:
+        if response_schema is OpenAIRecipe:
+            messages.append(message)
+            return openai_recipe
+        if response_schema is OpenAIRecipeTranslation:
+            messages.append(message)
             raise Exception("the provider fell over mid-translation")
-
-        return openai_recipe
+        return None
 
     monkeypatch.setattr(OpenAIService, "get_response", mock_get_response)
 
@@ -1262,6 +1322,41 @@ def test_a_failed_translation_keeps_the_untranslated_recipe(
     slug = json.loads(r.text)
     recipe = api_client.get(api_routes.recipes_slug(slug), headers=unique_user.token).json()
     assert recipe["name"] == recipe_name
+
+
+def test_a_rejected_translation_returns_a_recoverable_validation_error(
+    api_client: TestClient,
+    unique_user: TestUser,
+    monkeypatch: pytest.MonkeyPatch,
+    openai_recipe: OpenAIRecipe,
+    recipe_name: str,
+):
+    """
+    A translation response that drops/mismatches structured entries is a recoverable draft
+    error: the import fails with the translated validation message and the original recipe
+    is never persisted or overwritten. The detailed issues are covered by the recording
+    replay unit tests and the /recipes/translate envelope tests.
+    """
+
+    async def mock_get_response(self, prompt, message, *args, response_schema=None, **kwargs):
+        if response_schema is OpenAIRecipe:
+            return openai_recipe
+        if response_schema is OpenAIRecipeTranslation:
+            # One ingredient with an id the source does not have, and no steps/notes.
+            return OpenAIRecipeTranslation(
+                name=random_string(),
+                ingredients=[OpenAITranslatedIngredient(id="unknown-id", text="only one line")],
+            )
+        return None
+
+    monkeypatch.setattr(OpenAIService, "get_response", mock_get_response)
+
+    r = post_ai(api_client, unique_user, {"content": random_string(), "translateLanguage": "French"})
+    assert r.status_code == 400
+    assert r.json()["detail"]["message"] == translator.t("recipe.import-errors.translation-validation-failed")
+
+    # The rejected import never wrote the built recipe under its slug.
+    assert unique_user.repos.recipes.get_one(slugify(recipe_name), "slug") is None
 
 
 def test_create_with_no_source_is_rejected(api_client: TestClient, unique_user: TestUser):

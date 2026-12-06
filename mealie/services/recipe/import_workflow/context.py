@@ -8,11 +8,13 @@ from pydantic import BaseModel, Field
 from mealie.lang.providers import Translator
 from mealie.repos.repository_factory import AllRepositories
 from mealie.schema.household.household import HouseholdOut
+from mealie.schema.household.household_glossary import GlossarySnapshot
 from mealie.schema.openai.compiled_source import OpenAICompiledSource
 from mealie.schema.openai.organizers import OpenAIOrganizers
 from mealie.schema.recipe.recipe import RecipeDraft
 from mealie.schema.user.user import PrivateUser
 from mealie.services.openai import OpenAIService
+from mealie.services.recipe.import_workflow.translation_core import TranslationValidationReport
 
 
 class WorkflowInput(BaseModel):
@@ -101,6 +103,15 @@ class WorkflowContext:
 
     draft_recipe: RecipeDraft | None = None
     """Recipe under construction. Not persisted; the caller is responsible for saving it."""
+
+    glossary: GlossarySnapshot | None = None
+    """The owning household's terminology glossary revision for this run, loaded fresh."""
+
+    translation_report: TranslationValidationReport | None = None
+    """Validation report from the translate step; set when a translation was rejected."""
+
+    translation_error: Exception | None = None
+    """The recoverable translation validation error the translate step raised, if any."""
 
     async def report_progress(self, key: str) -> None:
         if self.on_progress:

@@ -45,6 +45,7 @@
             "no-recipe-found": "No recipe was found in the provided source",
             "no-source": "No content, images, or URL were provided",
             "provider-returned-nothing": "The AI provider did not return a recipe",
+            "translation-validation-failed": "The translation did not follow the household glossary or preserve the recipe's ingredient ids, quantities, units, and step references. The original recipe was kept unchanged; review the glossary and try again.",
             "unknown-error": "Something went wrong while creating the recipe. Please try again",
             "unreadable-source": "Unable to read any content from the provided source",
             "video-download-failed": "Unable to download the video. It may be private, removed, or from an unsupported site"

@@ -816,3 +816,39 @@ export interface RecipeIngredientBase {
   note?: string | null;
   display?: string;
 }
+export interface GlossaryEntryCreate {
+  sourceTerm: string;
+  targetTerm: string;
+  language?: string;
+  note?: string | null;
+}
+export interface GlossaryEntryUpdate {
+  sourceTerm: string;
+  targetTerm: string;
+  language?: string;
+  note?: string | null;
+}
+export interface GlossaryEntryOut {
+  sourceTerm: string;
+  targetTerm: string;
+  language: string;
+  note?: string | null;
+  id: string;
+  glossaryId: string;
+  householdId: string;
+  groupId: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+export interface HouseholdGlossaryUpdate {
+  entries?: GlossaryEntryCreate[];
+}
+export interface HouseholdGlossaryOut {
+  id: string;
+  groupId: string;
+  householdId: string;
+  version: number;
+  entries: GlossaryEntryOut[];
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}

@@ -1,0 +1,52 @@
+{
+  "name": "纯素 Tzatziki",
+  "description": "用大豆酸奶和蜂蜜制作的清爽纯素蘸酱。",
+  "recipe_yield": "4 份",
+  "total_time": "PT10M",
+  "prep_time": null,
+  "perform_time": null,
+  "ingredients": [
+    {
+      "id": "aaaaaaaa-0001-4000-8000-000000000001",
+      "title": null,
+      "text": "500 g 大豆酸奶",
+      "quantity": 500,
+      "unit": "g",
+      "food": "Sojajoghurt"
+    },
+    {
+      "id": "aaaaaaaa-0002-4000-8000-000000000002",
+      "title": null,
+      "text": "2 EL 蜂蜜",
+      "quantity": 2,
+      "unit": "EL",
+      "food": "Honig"
+    }
+  ],
+  "instructions": [
+    {
+      "id": "bbbbbbbb-0001-4000-8000-000000000001",
+      "title": null,
+      "text": "将大豆酸奶和蜂蜜放入碗中搅拌至顺滑。",
+      "ingredient_reference_ids": [
+        "aaaaaaaa-0001-4000-8000-000000000001",
+        "aaaaaaaa-0002-4000-8000-000000000002"
+      ],
+      "note_reference_ids": []
+    },
+    {
+      "id": "bbbbbbbb-0002-4000-8000-000000000002",
+      "title": null,
+      "text": "上桌前放入冰箱冷藏。",
+      "ingredient_reference_ids": [],
+      "note_reference_ids": []
+    }
+  ],
+  "notes": [
+    {
+      "id": "cccccccc-0001-4000-8000-000000000001",
+      "title": "提示",
+      "text": "用新鲜浆果点缀。"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ from .preferences import GroupPreferencesModel
 if TYPE_CHECKING:
     from ..household import Household
     from ..household.events import GroupEventNotifierModel
+    from ..household.glossary import HouseholdGlossary
     from ..household.recipe_action import GroupRecipeAction
     from ..household.shopping_list import ShoppingList
     from ..recipe import IngredientFoodModel, IngredientUnitModel, RecipeModel, Tag, Tool
@@ -79,6 +80,7 @@ class Group(SqlAlchemyBase, BaseMixins):
     )
     webhooks: Mapped[list[GroupWebhooksModel]] = orm.relationship(GroupWebhooksModel, **common_args)
     recipe_actions: Mapped[list[GroupRecipeAction]] = orm.relationship("GroupRecipeAction", **common_args)
+    household_glossaries: Mapped[list[HouseholdGlossary]] = orm.relationship("HouseholdGlossary", **common_args)
     cookbooks: Mapped[list[CookBook]] = orm.relationship(CookBook, **common_args)
     server_tasks: Mapped[list[ServerTaskModel]] = orm.relationship("ServerTaskModel", **common_args)
     data_exports: Mapped[list[GroupDataExportsModel]] = orm.relationship("GroupDataExportsModel", **common_args)
@@ -99,6 +101,7 @@ class Group(SqlAlchemyBase, BaseMixins):
             "users",
             "webhooks",
             "recipe_actions",
+            "household_glossaries",
             "shopping_lists",
             "cookbooks",
             "preferences",

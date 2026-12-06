@@ -29,11 +29,18 @@
         </BaseButton>
       </div>
     </v-form>
+
+    <v-card variant="outlined" style="border-color: lightgray;" class="mt-6">
+      <v-card-text>
+        <HouseholdGlossaryEditor />
+      </v-card-text>
+    </v-card>
   </v-container>
 </template>
 
 <script setup lang="ts">
 import HouseholdPreferencesEditor from "~/components/Domain/Household/HouseholdPreferencesEditor.vue";
+import HouseholdGlossaryEditor from "~/components/Domain/Household/HouseholdGlossaryEditor.vue";
 import { useHouseholdSelf } from "~/composables/use-households";
 import { alert } from "~/composables/use-toast";
 import type { VForm } from "~/types/auto-forms";

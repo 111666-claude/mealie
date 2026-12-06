@@ -660,3 +660,24 @@ export interface RequestQuery {
   queryFilter?: string | null;
   paginationSeed?: string | null;
 }
+export interface RecipeTranslateRequest {
+  recipe: RecipeDraft;
+  targetLanguage: string;
+}
+export interface TranslationIssueOut {
+  code: string;
+  message: string;
+  kind?: string | null;
+  itemId?: string | null;
+  field?: string | null;
+  expected?: string | null;
+  actual?: string | null;
+  term?: string | null;
+}
+export interface RecipeTranslationResult {
+  status: "translated" | "validation_error";
+  targetLanguage: string;
+  glossaryVersion: number;
+  recipe?: RecipeDraft | null;
+  issues: TranslationIssueOut[];
+}

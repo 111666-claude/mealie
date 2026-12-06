@@ -69,6 +69,7 @@ from mealie.services.event_bus_service.event_types import (
 from mealie.services.openai import OpenAINotEnabledException
 from mealie.services.recipe.ai_recipe_service import AIProviderNotEnabledError, AIRecipeService, DocumentReadError
 from mealie.services.recipe.import_workflow.exceptions import NoRecipeDataError
+from mealie.services.recipe.import_workflow.translation_core import TranslationDraftError
 from mealie.services.recipe.mealie_export import InvalidMealieExportError, parse_mealie_export
 from mealie.services.recipe.recipe_data_service import (
     InvalidDomainError,
@@ -283,6 +284,11 @@ class RecipeController(BaseRecipeController):
             # these are raised with an already-translated message
             if message := str(ex):
                 return message
+
+        if isinstance(ex, TranslationDraftError):
+            # The step logged the individual glossary/field issues; the SSE/HTTP response
+            # stays user-facing and points at the recoverable glossary/translation flow.
+            return self.t("recipe.import-errors.translation-validation-failed")
 
         if isinstance(ex, OpenAINotEnabledException):
             return self.t("recipe.import-errors.ai-not-enabled")

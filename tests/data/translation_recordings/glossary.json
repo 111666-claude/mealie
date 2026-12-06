@@ -1,0 +1,34 @@
+{
+  "household_id": "dddddddd-0001-4000-8000-000000000001",
+  "version": 2,
+  "terms": [
+    {
+      "id": "eeeeeeee-0001-4000-8000-000000000001",
+      "source_term": "Sojajoghurt",
+      "target_term": "大豆酸奶",
+      "language": "zh",
+      "note": "Household standard: always use 大豆酸奶, never 豆奶 or 豆浆."
+    },
+    {
+      "id": "eeeeeeee-0002-4000-8000-000000000002",
+      "source_term": "Honig",
+      "target_term": "蜂蜜",
+      "language": "zh",
+      "note": null
+    },
+    {
+      "id": "eeeeeeee-0003-4000-8000-000000000003",
+      "source_term": "Schüssel",
+      "target_term": "碗",
+      "language": "zh",
+      "note": null
+    },
+    {
+      "id": "eeeeeeee-0004-4000-8000-000000000004",
+      "source_term": "Sojajoghurt",
+      "target_term": "soy yogurt",
+      "language": "en",
+      "note": "English household spelling."
+    }
+  ]
+}

@@ -107,6 +107,7 @@ from .recipe_timeline_events import (
     TimelineEventType,
 )
 from .recipe_tool import ToolWithRecipes
+from .recipe_translation import RecipeTranslateRequest, RecipeTranslationResult, TranslationIssueOut
 from .request_helpers import RecipeDuplicate, UpdateImageResponse
 
 __all__ = [
@@ -211,4 +212,7 @@ __all__ = [
     "ToolOut",
     "ToolPagination",
     "ToolSave",
+    "RecipeTranslateRequest",
+    "RecipeTranslationResult",
+    "TranslationIssueOut",
 ]

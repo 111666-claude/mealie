@@ -21,6 +21,7 @@ if TYPE_CHECKING:
         GroupInviteToken,
         GroupRecipeAction,
         GroupWebhooksModel,
+        HouseholdGlossary,
         HouseholdPreferencesModel,
     )
 
@@ -41,6 +42,13 @@ class Household(SqlAlchemyBase, BaseMixins):
     )
     preferences: Mapped[HouseholdPreferencesModel] = orm.relationship(
         "HouseholdPreferencesModel",
+        back_populates="household",
+        uselist=False,
+        single_parent=True,
+        cascade="all, delete-orphan",
+    )
+    glossary: Mapped[HouseholdGlossary | None] = orm.relationship(
+        "HouseholdGlossary",
         back_populates="household",
         uselist=False,
         single_parent=True,
@@ -84,6 +92,7 @@ class Household(SqlAlchemyBase, BaseMixins):
             "recipe_actions",
             "cookbooks",
             "preferences",
+            "glossary",
             "invite_tokens",
             "group_event_notifiers",
             "group",
