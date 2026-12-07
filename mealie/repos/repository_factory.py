@@ -42,6 +42,7 @@ from mealie.repos.repository_ai_provider import GroupRepositoryAIPromptOverride,
 from mealie.repos.repository_cookbooks import RepositoryCookbooks
 from mealie.repos.repository_foods import RepositoryFood
 from mealie.repos.repository_household import RepositoryHousehold, RepositoryHouseholdRecipes
+from mealie.repos.repository_household_ingredient_exclusions import RepositoryHouseholdIngredientExclusions
 from mealie.repos.repository_meal_plan_rules import RepositoryMealPlanRules
 from mealie.repos.repository_units import RepositoryUnit
 from mealie.schema.cookbook.cookbook import CookBookOut
@@ -275,6 +276,11 @@ class AllRepositories:
         """The group these repositories are limited to, or None when they see every group."""
         return None if isinstance(self.group_id, NotSet) else self.group_id
 
+    @property
+    def scoped_household_id(self) -> UUID4 | None:
+        """The household these repositories are limited to, or None when they see every household."""
+        return None if isinstance(self.household_id, NotSet) else self.household_id
+
     def uuid_to_str(self, val: UUID4) -> str:
         """Helper method to convert a UUID into a database-safe string"""
 
@@ -421,6 +427,12 @@ class AllRepositories:
             HouseholdRecipeOut,
             group_id=self.group_id,
             household_id=self.household_id,
+        )
+
+    @cached_property
+    def household_ingredient_exclusions(self) -> RepositoryHouseholdIngredientExclusions:
+        return RepositoryHouseholdIngredientExclusions(
+            self.session, group_id=self.scoped_group_id, household_id=self.scoped_household_id
         )
 
     @cached_property

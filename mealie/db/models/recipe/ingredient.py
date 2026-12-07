@@ -27,6 +27,15 @@ households_to_ingredient_foods = sa.Table(
 )
 
 
+households_to_excluded_ingredient_foods = sa.Table(
+    "households_to_excluded_ingredient_foods",
+    SqlAlchemyBase.metadata,
+    sa.Column("household_id", GUID, sa.ForeignKey("households.id"), index=True),
+    sa.Column("food_id", GUID, sa.ForeignKey("ingredient_foods.id"), index=True),
+    sa.UniqueConstraint("household_id", "food_id", name="household_id_excluded_food_id_key"),
+)
+
+
 def resolve_substitutions(
     session: Session,
     group_id: GUID | None,
@@ -217,6 +226,11 @@ class IngredientFoodModel(SqlAlchemyBase, BaseMixins):
     group: Mapped[Group] = orm.relationship("Group", back_populates="ingredient_foods", foreign_keys=[group_id])
     households_with_ingredient_food: Mapped[list[Household]] = orm.relationship(
         "Household", secondary=households_to_ingredient_foods, back_populates="ingredient_foods_on_hand"
+    )
+    households_excluding_ingredient_food: Mapped[list[Household]] = orm.relationship(
+        "Household",
+        secondary=households_to_excluded_ingredient_foods,
+        back_populates="excluded_ingredient_foods",
     )
 
     name: FilterableColumn[str | None] = mapped_column(String)

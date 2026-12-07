@@ -12,6 +12,8 @@ import type {
   InviteTokenOut,
   HouseholdSummary,
   HouseholdRecipeSummary,
+  HouseholdIngredientExclusionCreate,
+  HouseholdIngredientExclusionsOut,
 } from "~/lib/api/types/household";
 
 const prefix = "/api";
@@ -23,11 +25,13 @@ const routes = {
   permissions: `${prefix}/households/permissions`,
 
   preferences: `${prefix}/households/preferences`,
+  ingredientExclusions: `${prefix}/households/ingredient-exclusions`,
   statistics: `${prefix}/households/statistics`,
   invitation: `${prefix}/households/invitations`,
 
   householdsId: (id: string | number) => `${prefix}/groups/households/${id}`,
   householdsSelfRecipesSlug: (recipeSlug: string) => `${prefix}/households/self/recipes/${recipeSlug}`,
+  ingredientExclusionsFoodId: (foodId: string) => `${prefix}/households/ingredient-exclusions/${foodId}`,
 };
 
 export class HouseholdAPI extends BaseCRUDAPIReadOnly<HouseholdSummary> {
@@ -46,6 +50,30 @@ export class HouseholdAPI extends BaseCRUDAPIReadOnly<HouseholdSummary> {
   async setPreferences(payload: HouseholdPreferencesUpdate) {
     // TODO: This should probably be a patch request, which isn't offered by the API currently
     return await this.requests.put<HouseholdPreferencesOut, HouseholdPreferencesUpdate>(routes.preferences, payload);
+  }
+
+  async getIngredientExclusions() {
+    return await this.requests.get<HouseholdIngredientExclusionsOut>(routes.ingredientExclusions);
+  }
+
+  async addIngredientExclusions(payload: HouseholdIngredientExclusionCreate) {
+    return await this.requests.post<HouseholdIngredientExclusionsOut, HouseholdIngredientExclusionCreate>(
+      routes.ingredientExclusions,
+      payload,
+    );
+  }
+
+  async replaceIngredientExclusions(payload: HouseholdIngredientExclusionCreate) {
+    return await this.requests.put<HouseholdIngredientExclusionsOut, HouseholdIngredientExclusionCreate>(
+      routes.ingredientExclusions,
+      payload,
+    );
+  }
+
+  async deleteIngredientExclusion(foodId: string) {
+    return await this.requests.delete<HouseholdIngredientExclusionsOut>(
+      routes.ingredientExclusionsFoodId(foodId),
+    );
   }
 
   async createInvitation(payload: InviteTokenCreate) {

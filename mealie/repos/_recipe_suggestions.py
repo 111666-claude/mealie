@@ -28,6 +28,7 @@ from mealie.schema.recipe.recipe_suggestion import (
 )
 from mealie.schema.response.pagination import RequestQuery
 from mealie.services.query_filter.builder import QueryFilterBuilder
+from mealie.services.recipe.ingredient_exclusions import excluded_recipes_filter
 
 if TYPE_CHECKING:
     from sqlalchemy.orm.session import Session
@@ -52,6 +53,10 @@ class RecipeSuggestionMixin:
         user_id: UUID4 | None
         group_id: UUID4 | None
         household_id: UUID4 | None
+        exclusion_household_id: UUID4 | None
+
+        @property
+        def _exclusion_household_id(self) -> UUID4 | None: ...
 
         @property
         def column_aliases(self) -> dict[str, sa.ColumnElement]: ...
@@ -383,6 +388,12 @@ class RecipeSuggestionMixin:
             q = q.filter(self.model.household_id == self.household_id)
         if extra_filter is not None:
             q = q.filter(extra_filter)
+
+        # Hard household exclusions apply to suggestions exactly as they do to pagination,
+        # so the recipe finder can never surface a recipe built around an excluded food.
+        exclusion_filter = excluded_recipes_filter(self._exclusion_household_id)
+        if exclusion_filter is not None:
+            q = q.filter(exclusion_filter)
         if params.query_filter:
             try:
                 query_filter_builder = QueryFilterBuilder(params.query_filter)

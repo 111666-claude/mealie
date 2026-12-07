@@ -26,6 +26,7 @@ from mealie.schema.recipe.recipe import RecipeDraft, RecipePagination, RecipeSum
 from mealie.schema.recipe.recipe_suggestion import RecipeSuggestionQuery
 from mealie.schema.response.pagination import PaginationQuery
 from mealie.services.query_filter.builder import QueryFilterBuilder
+from mealie.services.recipe.ingredient_exclusions import excluded_recipes_filter
 
 from ..db.models._model_base import SqlAlchemyBase
 from ._recipe_suggestions import RecipeSuggestionMixin
@@ -35,6 +36,19 @@ from .repository_generic import HouseholdRepositoryGeneric
 class RepositoryRecipes(RecipeSuggestionMixin, HouseholdRepositoryGeneric[RecipeOut, RecipeModel]):
     user_id: UUID4 | None = None
     _last_made_household_id: UUID4 | None = None
+    # Household whose hard ingredient exclusions are enforced. Cross-household repos
+    # (household_id=None, e.g. the group-wide recipe picker) set this explicitly so
+    # exclusions still apply even though the rows themselves span every household.
+    exclusion_household_id: UUID4 | None = None
+
+    @property
+    def _exclusion_household_id(self) -> UUID4 | None:
+        return self.exclusion_household_id or self.household_id
+
+    def with_household_exclusions(self: Self, household_id: UUID4 | None) -> Self:
+        """Enforce `household_id`'s hard ingredient exclusions on this repo's queries."""
+        self.exclusion_household_id = household_id
+        return self
 
     @property
     def column_aliases(self) -> dict[str, sa.ColumnElement]:
@@ -395,6 +409,12 @@ class RepositoryRecipes(RecipeSuggestionMixin, HouseholdRepositoryGeneric[Recipe
         q = q.filter_by(**fltr)
         if extra_filter is not None:
             q = q.filter(extra_filter)
+
+        # Hard household exclusions apply on top of every rule, cookbook and search, so a
+        # recipe using an excluded food -- directly or inside a nested recipe -- never appears.
+        exclusion_filter = excluded_recipes_filter(self._exclusion_household_id)
+        if exclusion_filter is not None:
+            q = q.filter(exclusion_filter)
 
         # Checked before the cookbook's own filter is added: only that one may use last_made without a user
         self._validate_last_made_query(pagination_result)

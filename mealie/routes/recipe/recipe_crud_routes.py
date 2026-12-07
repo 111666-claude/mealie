@@ -614,19 +614,25 @@ class RecipeController(BaseRecipeController):
         # We use "group_recipes" here so we can return all recipes regardless of household. The query filter can
         # include a household_id to filter by household.
         # We use "by_user" so we can sort favorites and other user-specific data correctly.
-        pagination_response = self.group_recipes.by_user(self.user.id).page_all(
-            pagination=q,
-            cookbook=cookbook_data,
-            categories=categories,
-            tags=tags,
-            tools=tools,
-            foods=foods,
-            households=households,
-            require_all_categories=search_query.require_all_categories,
-            require_all_tags=search_query.require_all_tags,
-            require_all_tools=search_query.require_all_tools,
-            require_all_foods=search_query.require_all_foods,
-            search=search_query.search,
+        # Household ingredient exclusions are enforced even across households, so the picker never
+        # offers the current household a recipe that uses an excluded food directly or via nesting.
+        pagination_response = (
+            self.group_recipes.by_user(self.user.id)
+            .with_household_exclusions(self.household_id)
+            .page_all(
+                pagination=q,
+                cookbook=cookbook_data,
+                categories=categories,
+                tags=tags,
+                tools=tools,
+                foods=foods,
+                households=households,
+                require_all_categories=search_query.require_all_categories,
+                require_all_tags=search_query.require_all_tags,
+                require_all_tools=search_query.require_all_tools,
+                require_all_foods=search_query.require_all_foods,
+                search=search_query.search,
+            )
         )
 
         # merge default pagination with the request's query params
@@ -648,9 +654,11 @@ class RecipeController(BaseRecipeController):
         foods: list[UUID4] | None = Query(None),
         tools: list[UUID4] | None = Query(None),
     ) -> RecipeSuggestionResponse:
-        group_recipes_by_user = get_repositories(
-            self.session, group_id=self.group_id, household_id=None
-        ).recipes.by_user(self.user.id)
+        group_recipes_by_user = (
+            get_repositories(self.session, group_id=self.group_id, household_id=None)
+            .recipes.by_user(self.user.id)
+            .with_household_exclusions(self.household_id)
+        )
 
         recipes = group_recipes_by_user.find_suggested_recipes(q, foods, tools)
         response = RecipeSuggestionResponse(items=recipes)

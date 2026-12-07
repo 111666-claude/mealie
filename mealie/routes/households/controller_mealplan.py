@@ -95,9 +95,13 @@ class GroupMealplanController(BaseCrudController):
         # date range entries (e.g. a week) aren't on a specific weekday, so only rules for all days apply to them
         day = PlanRulesDay.unset if end_date else PlanRulesDay.from_date(plan_date)
         rules = self.repos.group_meal_plan_rules.get_rules(day, entry_type.value)
-        cross_household_recipes = get_repositories(
-            self.session, group_id=self.group_id, household_id=None
-        ).recipes.by_user(self.user.id)
+        cross_household_recipes = (
+            get_repositories(self.session, group_id=self.group_id, household_id=None)
+            .recipes.by_user(self.user.id)
+            # The picker spans every household in the group, but hard exclusions are still
+            # the current household's: a nested recipe carrying an excluded food can't win.
+            .with_household_exclusions(self.household_id)
+        )
 
         qf_string = QueryFilterBuilder.combine_filters(*[rule.query_filter_string for rule in rules])
         recipes_data = cross_household_recipes.page_all(

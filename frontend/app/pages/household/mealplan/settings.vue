@@ -40,6 +40,8 @@
       </v-card-actions>
     </v-card>
 
+    <HouseholdIngredientExclusions class="mt-10" />
+
     <section>
       <BaseCardSectionTitle
         class="mt-10"
@@ -106,6 +108,7 @@
 import { useUserApi } from "~/composables/api";
 import type { PlanRulesCreate, PlanRulesOut } from "~/lib/api/types/meal-plan";
 import GroupMealPlanRuleForm from "~/components/Domain/Household/GroupMealPlanRuleForm.vue";
+import HouseholdIngredientExclusions from "~/components/Domain/Household/HouseholdIngredientExclusions.vue";
 import { useAsyncKey } from "~/composables/use-utils";
 
 definePageMeta({

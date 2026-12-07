@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .._model_base import BaseMixins, FilterableColumn, SqlAlchemyBase
 from .._model_utils.auto_init import AutoInitOptions, auto_init
 from .._model_utils.guid import GUID
-from ..recipe.ingredient import households_to_ingredient_foods
+from ..recipe.ingredient import households_to_excluded_ingredient_foods, households_to_ingredient_foods
 from ..recipe.tool import households_to_tools
 from .household_to_recipe import HouseholdToRecipe
 
@@ -73,6 +73,13 @@ class Household(SqlAlchemyBase, BaseMixins):
         secondary=households_to_ingredient_foods,
         back_populates="households_with_ingredient_food",
     )
+    # Hard food exclusions: recipes using any of these foods (directly or via a nested
+    # recipe) are never offered to this household by the meal planner or recipe picker.
+    excluded_ingredient_foods: Mapped[list[IngredientFoodModel]] = orm.relationship(
+        "IngredientFoodModel",
+        secondary=households_to_excluded_ingredient_foods,
+        back_populates="households_excluding_ingredient_food",
+    )
     tools_on_hand: Mapped[list[Tool]] = orm.relationship(
         "Tool", secondary=households_to_tools, back_populates="households_with_tool"
     )
@@ -88,6 +95,7 @@ class Household(SqlAlchemyBase, BaseMixins):
             "group_event_notifiers",
             "group",
             "made_recipes",
+            "excluded_ingredient_foods",
         }
     )
 

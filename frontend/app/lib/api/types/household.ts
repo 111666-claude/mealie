@@ -181,6 +181,12 @@ export interface HouseholdPreferencesOut {
   recipeDisableComments: boolean;
   id: string;
 }
+export interface HouseholdIngredientExclusionCreate {
+  foodIds: string[];
+}
+export interface HouseholdIngredientExclusionsOut {
+  excludedFoods: IngredientFoodSummary[];
+}
 export interface HouseholdUserSummary {
   id: string;
   fullName: string;
