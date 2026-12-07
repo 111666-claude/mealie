@@ -1,3 +1,4 @@
+from datetime import time as dtime
 from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
@@ -11,6 +12,9 @@ from .._model_utils.guid import GUID
 
 if TYPE_CHECKING:
     from .household import Household
+
+# Default wall-clock send time (in each recipient's timezone) for the previous local day's digest.
+DEFAULT_DIGEST_SEND_TIME: dtime = dtime(hour=8, minute=0)
 
 
 class HouseholdPreferencesModel(SqlAlchemyBase, BaseMixins):
@@ -31,6 +35,14 @@ class HouseholdPreferencesModel(SqlAlchemyBase, BaseMixins):
 
     # Secret token for the public meal plan iCal feed; not filterable so it can't be probed via query filters
     mealplan_ical_token: Mapped[str | None] = mapped_column(sa.String, unique=True, index=True, nullable=True)
+
+    # Daily digest (household-configurable). When enabled, recipients get one aggregated email per
+    # local day instead of (or in addition to) the per-event integrations. ``daily_digest_time`` is
+    # interpreted in each recipient's own timezone and is the send time for the previous local day.
+    daily_digest_enabled: FilterableColumn[bool] = mapped_column(
+        sa.Boolean, default=False, nullable=False, server_default=sa.false()
+    )
+    daily_digest_time: Mapped[dtime | None] = mapped_column(sa.Time, default=DEFAULT_DIGEST_SEND_TIME, nullable=True)
 
     # Recipe Defaults
     recipe_public: FilterableColumn[bool | None] = mapped_column(sa.Boolean, default=True)

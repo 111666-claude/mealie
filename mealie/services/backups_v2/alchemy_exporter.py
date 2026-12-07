@@ -66,12 +66,16 @@ class AlchemyExporter(BaseService):
         "last_made",
         "completed_date",
         "tokens_valid_after",
+        # Daily digest ledger/event timestamps (stored as NaiveDateTime, UTC).
+        "occurred_at",
+        "sent_at",
+        "last_attempt_at",
     }
     """Column names restored back into datetimes. Anything stored as a `NaiveDateTime` and missing
     here comes back from a backup as a string; `test_every_datetime_column_survives_a_backup` guards
     against forgetting to add one."""
-    look_for_date = {"date_added", "date", "end_date"}
-    look_for_time = {"scheduled_time"}
+    look_for_date = {"date_added", "date", "end_date", "digest_date", "object_date"}
+    look_for_time = {"scheduled_time", "daily_digest_time"}
 
     class DateTimeParser(BaseModel):
         date: datetime.date | None = None

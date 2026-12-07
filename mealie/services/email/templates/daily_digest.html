@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ subject }}</title>
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f5f7;
+        font-family: Roboto, Helvetica Neue, Helvetica, Arial, sans-serif;
+        color: #1f2933;
+      }
+      .digest-wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 16px;
+      }
+      .digest-card {
+        background: #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      .digest-header {
+        background: #e38333;
+        color: #ffffff;
+        padding: 24px 28px;
+      }
+      .digest-header h1 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        line-height: 1.25;
+      }
+      .digest-header p {
+        margin: 0;
+        font-size: 14px;
+        opacity: 0.92;
+      }
+      .digest-body {
+        padding: 20px 28px 8px;
+      }
+      .digest-intro {
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 0 0 16px;
+        color: #52606d;
+      }
+      table.digest-items {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      tr.digest-item {
+        border-bottom: 1px solid #eef0f2;
+      }
+      tr.digest-item:last-child {
+        border-bottom: none;
+      }
+      td.digest-item-cell {
+        padding: 14px 0;
+        vertical-align: top;
+      }
+      .digest-badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 999px;
+        margin-bottom: 6px;
+      }
+      .digest-badge-create { background: #e6f4ea; color: #1e7d32; }
+      .digest-badge-update { background: #fef3e2; color: #b35c00; }
+      .digest-badge-delete { background: #fde8e8; color: #b42318; }
+      .digest-title {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.35;
+        margin: 0 0 4px;
+      }
+      a.digest-title-link { color: #1f2933; text-decoration: none; }
+      a.digest-title-link:hover { color: #e38333; text-decoration: underline; }
+      .digest-meta {
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #7b8794;
+        margin: 0;
+      }
+      .digest-detail { color: #52606d; }
+      .digest-footer {
+        padding: 16px 28px 24px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #9aa5b1;
+      }
+      .digest-button-row { padding: 8px 28px 24px; }
+      a.digest-button {
+        display: inline-block;
+        background: #e38333;
+        color: #ffffff !important;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="digest-wrap">
+      <div class="digest-card">
+        <div class="digest-header">
+          <h1>{{ header_text }}</h1>
+          <p>{{ date_label }} &middot; {{ household_name }}</p>
+        </div>
+        <div class="digest-body">
+          <p class="digest-intro">{{ intro }}</p>
+          <table class="digest-items" role="list">
+            {% for item in items %}
+            <tr
+              class="digest-item"
+              data-digest-item="{{ item.data_key }}"
+              data-object-type="{{ item.object_type }}"
+              data-action="{{ item.action }}"
+              data-event-count="{{ item.event_count }}"
+              data-update-count="{{ item.update_count }}"
+            >
+              <td class="digest-item-cell">
+                <span class="digest-badge digest-badge-{{ item.action }}" data-action-label="{{ item.action }}">{{ item.action_label }}</span>
+                <p class="digest-title">
+                  {% if item.url %}
+                  <a class="digest-title-link" href="{{ item.url }}">{{ item.title }}</a>
+                  {% else %}
+                  {{ item.title }}
+                  {% endif %}
+                </p>
+                {% if item.detail %}<p class="digest-meta digest-detail">{{ item.detail }}</p>{% endif %}
+                {% if item.meta %}<p class="digest-meta">{{ item.meta }}</p>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% if button_link %}
+        <div class="digest-button-row">
+          <a class="digest-button" href="{{ button_link }}">{{ button_text }}</a>
+        </div>
+        {% endif %}
+        <div class="digest-footer">
+          <p>{{ footer }}</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

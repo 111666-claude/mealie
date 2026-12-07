@@ -154,6 +154,10 @@ class EventShoppingListItemBulkData(EventDocumentDataBase):
 class EventRecipeData(EventDocumentDataBase):
     document_type: EventDocumentType = EventDocumentType.recipe
     recipe_slug: str
+    # Stable identity/name snapshots so a digest can merge repeated edits of one recipe
+    # even when the rename changes the slug (and the row is gone for delete events).
+    recipe_id: UUID4 | None = None
+    recipe_name: str | None = None
 
 
 class EventRecipeBulkData(EventDocumentDataBase):
@@ -215,6 +219,11 @@ class Event(MealieModel):
     event_type: EventTypes
     integration_id: str
     document_data: SerializeAsAny[EventDocumentDataBase]
+
+    # Who triggered the event, when known (route requests pass the acting user). Used by the
+    # daily digest to attribute merged changes; system/scheduled events leave these None.
+    actor_user_id: UUID4 | None = None
+    actor_name: str | None = None
 
     # set at instantiation
     event_id: UUID4 | None = None

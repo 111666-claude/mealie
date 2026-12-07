@@ -67,6 +67,8 @@ EXPECTED_ROUTE_PERMISSIONS: dict[Perm, set[str]] = {
         "POST    /api/households/invitations/email",
     },
     Perm.HOUSEHOLD_MANAGE: {
+        "PUT     /api/households/digest/config",
+        "POST    /api/households/digest/send",
         "GET     /api/households/events/notifications",
         "POST    /api/households/events/notifications",
         "GET     /api/households/events/notifications/{item_id}",

@@ -40,11 +40,15 @@ def test_update_preferences(api_client: TestClient, user_tuple: list[TestUser]) 
     other_user.repos.users.update(user.id, user)
 
     new_data = HouseholdPreferencesUpdate(recipe_public=random_bool(), recipe_show_nutrition=random_bool())
-    response = api_client.put(api_routes.households_preferences, json=new_data.model_dump(), headers=unique_user.token)
+    response = api_client.put(
+        api_routes.households_preferences,
+        json=new_data.model_dump(mode="json"),
+        headers=unique_user.token,
+    )
     assert response.status_code == 200
 
     preferences = response.json()
     assert preferences is not None
     assert preferences["recipePublic"] == new_data.recipe_public
     assert preferences["recipeShowNutrition"] == new_data.recipe_show_nutrition
-    assert_ignore_keys(new_data.model_dump(by_alias=True), preferences, ["id", "householdId"])
+    assert_ignore_keys(new_data.model_dump(by_alias=True, mode="json"), preferences, ["id", "householdId"])

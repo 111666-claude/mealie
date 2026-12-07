@@ -62,6 +62,16 @@ class EventBusService:
 
     def _publish_event(self, event: Event, group_id: UUID4, household_id: UUID4) -> None:
         """Publishes the event to all listeners"""
+        # Durable digest log first; it must not depend on the instant-notification listeners.
+        try:
+            from mealie.services.digest.recorder import record_digest_event
+
+            record_digest_event(event, group_id, household_id)
+        except Exception:
+            from mealie.core.root_logger import get_logger
+
+            get_logger().exception("Digest event recording failed for event %s", event.event_id)
+
         for listener in self._get_listeners(group_id, household_id):
             if subscribers := listener.get_subscribers(event):
                 listener.publish_to_subscribers(event, subscribers)
@@ -74,12 +84,16 @@ class EventBusService:
         event_type: EventTypes,
         document_data: EventDocumentDataBase | None,
         message: str = "",
+        actor_user_id: UUID4 | None = None,
+        actor_name: str | None = None,
     ) -> None:
         event = Event(
             message=EventBusMessage.from_type(event_type, body=message, translator=self.translator),
             event_type=event_type,
             integration_id=integration_id,
             document_data=document_data,
+            actor_user_id=actor_user_id,
+            actor_name=actor_name,
         )
 
         if not household_id:

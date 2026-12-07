@@ -201,4 +201,6 @@ class BaseCrudController(BaseUserController):
             event_type=event_type,
             document_data=document_data,
             message=message,
+            actor_user_id=self.user.id,
+            actor_name=self.user.full_name,
         )

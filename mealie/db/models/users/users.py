@@ -81,6 +81,10 @@ class User(SqlAlchemyBase, BaseMixins):
     show_announcements: Mapped[bool] = mapped_column(Boolean, default=True)
     last_read_announcement: Mapped[str | None] = mapped_column(String)
 
+    # IANA timezone name (e.g. "Asia/Shanghai") used to bucket daily digests by the
+    # recipient's local day. NULL falls back to UTC.
+    timezone: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
     # Permissions
     can_manage_household: Mapped[bool | None] = mapped_column(Boolean, default=False)
     can_manage: Mapped[bool | None] = mapped_column(Boolean, default=False)

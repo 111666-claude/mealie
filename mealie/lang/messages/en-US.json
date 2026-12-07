@@ -170,6 +170,23 @@
             "message_top": "This is a test email.",
             "message_bottom": "Please click the button above to test the email.",
             "button_text": "Open Mealie"
+        },
+        "digest": {
+            "subject": "Mealie Daily Digest - {date}",
+            "header_text": "Daily Digest",
+            "intro": "Here is the activity in {household} for {date}.",
+            "action_created": "Created",
+            "action_updated": "Updated",
+            "action_deleted": "Deleted",
+            "edit-once": "Edited once",
+            "edit-many": "Edited {count} times",
+            "created-and-updated": "Created and edited {count} times",
+            "by-actor": "by {actor}",
+            "last-change": "Last change at {time}",
+            "mealplan-date": "Meal plan for {date}",
+            "footer": "You are receiving this daily summary because the {household} household enabled daily digests in Mealie.",
+            "view-recipes": "Open Mealie",
+            "empty-subject": "Mealie Daily Digest - {date}"
         }
     }
 }

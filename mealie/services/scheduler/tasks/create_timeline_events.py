@@ -110,7 +110,12 @@ def _create_mealplan_timeline_events_for_household(
             group_id=group_id,
             household_id=household_id,
             event_type=EventTypes.recipe_updated,
-            document_data=EventRecipeData(operation=EventOperation.update, recipe_slug=recipe.slug),
+            document_data=EventRecipeData(
+                operation=EventOperation.update,
+                recipe_slug=recipe.slug,
+                recipe_id=recipe.id,
+                recipe_name=recipe.name,
+            ),
         )
 
 

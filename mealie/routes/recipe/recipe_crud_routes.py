@@ -428,7 +428,12 @@ class RecipeController(BaseRecipeController):
 
         self.publish_event(
             event_type=EventTypes.recipe_created,
-            document_data=EventRecipeData(operation=EventOperation.create, recipe_slug=new_recipe.slug),
+            document_data=EventRecipeData(
+                operation=EventOperation.create,
+                recipe_slug=new_recipe.slug,
+                recipe_id=new_recipe.id,
+                recipe_name=new_recipe.name,
+            ),
             group_id=new_recipe.group_id,
             household_id=new_recipe.household_id,
             message=self.t(
@@ -553,7 +558,12 @@ class RecipeController(BaseRecipeController):
                 ) from e
             self.publish_event(
                 event_type=EventTypes.recipe_created,
-                document_data=EventRecipeData(operation=EventOperation.create, recipe_slug=recipe.slug),
+                document_data=EventRecipeData(
+                    operation=EventOperation.create,
+                    recipe_slug=recipe.slug,
+                    recipe_id=recipe.id,
+                    recipe_name=recipe.name,
+                ),
                 group_id=recipe.group_id,
                 household_id=recipe.household_id,
             )
@@ -682,7 +692,12 @@ class RecipeController(BaseRecipeController):
         if new_recipe:
             self.publish_event(
                 event_type=EventTypes.recipe_created,
-                document_data=EventRecipeData(operation=EventOperation.create, recipe_slug=new_recipe.slug),
+                document_data=EventRecipeData(
+                    operation=EventOperation.create,
+                    recipe_slug=new_recipe.slug,
+                    recipe_id=new_recipe.id,
+                    recipe_name=new_recipe.name,
+                ),
                 group_id=new_recipe.group_id,
                 household_id=new_recipe.household_id,
                 message=self.t(
@@ -705,7 +720,12 @@ class RecipeController(BaseRecipeController):
         if new_recipe:
             self.publish_event(
                 event_type=EventTypes.recipe_created,
-                document_data=EventRecipeData(operation=EventOperation.create, recipe_slug=new_recipe.slug),
+                document_data=EventRecipeData(
+                    operation=EventOperation.create,
+                    recipe_slug=new_recipe.slug,
+                    recipe_id=new_recipe.id,
+                    recipe_name=new_recipe.name,
+                ),
                 group_id=new_recipe.group_id,
                 household_id=new_recipe.household_id,
                 message=self.t(
@@ -727,7 +747,12 @@ class RecipeController(BaseRecipeController):
         if recipe:
             self.publish_event(
                 event_type=EventTypes.recipe_updated,
-                document_data=EventRecipeData(operation=EventOperation.update, recipe_slug=recipe.slug),
+                document_data=EventRecipeData(
+                    operation=EventOperation.update,
+                    recipe_slug=recipe.slug,
+                    recipe_id=recipe.id,
+                    recipe_name=recipe.name,
+                ),
                 group_id=recipe.group_id,
                 household_id=recipe.household_id,
                 message=self.t(
@@ -775,7 +800,12 @@ class RecipeController(BaseRecipeController):
         if recipe:
             self.publish_event(
                 event_type=EventTypes.recipe_updated,
-                document_data=EventRecipeData(operation=EventOperation.update, recipe_slug=recipe.slug),
+                document_data=EventRecipeData(
+                    operation=EventOperation.update,
+                    recipe_slug=recipe.slug,
+                    recipe_id=recipe.id,
+                    recipe_name=recipe.name,
+                ),
                 group_id=recipe.group_id,
                 household_id=recipe.household_id,
                 message=self.t(
@@ -824,7 +854,12 @@ class RecipeController(BaseRecipeController):
         if recipe:
             self.publish_event(
                 event_type=EventTypes.recipe_updated,
-                document_data=EventRecipeData(operation=EventOperation.update, recipe_slug=recipe.slug),
+                document_data=EventRecipeData(
+                    operation=EventOperation.update,
+                    recipe_slug=recipe.slug,
+                    recipe_id=recipe.id,
+                    recipe_name=recipe.name,
+                ),
                 group_id=recipe.group_id,
                 household_id=recipe.household_id,
                 message=self.t(
@@ -847,7 +882,12 @@ class RecipeController(BaseRecipeController):
         if recipe:
             self.publish_event(
                 event_type=EventTypes.recipe_deleted,
-                document_data=EventRecipeData(operation=EventOperation.delete, recipe_slug=recipe.slug),
+                document_data=EventRecipeData(
+                    operation=EventOperation.delete,
+                    recipe_slug=recipe.slug,
+                    recipe_id=recipe.id,
+                    recipe_name=recipe.name,
+                ),
                 group_id=recipe.group_id,
                 household_id=recipe.household_id,
                 message=self.t("notifications.generic-deleted", name=recipe.name),

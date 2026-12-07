@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import UUID4, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy.orm import joinedload, selectinload
@@ -126,11 +127,29 @@ class UserBase(MealieModel):
     show_announcements: bool = True
     last_read_announcement: str | None = None
 
+    # IANA timezone name for the recipient's local day, used by the daily digest.
+    timezone: str | None = None
+
     # Permissions
     can_invite: bool = False
     can_manage: bool = False
     can_manage_household: bool = False
     can_organize: bool = False
+
+    @field_validator("timezone", mode="before")
+    @classmethod
+    def validate_timezone(cls, v: Any) -> str | None:
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        if not isinstance(v, str):
+            raise ValueError("timezone must be an IANA timezone name, e.g. 'Asia/Shanghai'")
+        name = v.strip()
+        try:
+            ZoneInfo(name)
+        except ZoneInfoNotFoundError as e:
+            raise ValueError(f"Unknown timezone: {name}") from e
+        return name
+
     model_config = ConfigDict(
         from_attributes=True,
         json_schema_extra={

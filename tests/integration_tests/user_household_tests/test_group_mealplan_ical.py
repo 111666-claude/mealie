@@ -221,7 +221,7 @@ def test_ical_token_not_exposed_or_cleared_by_preferences(api_client: TestClient
 
     response = api_client.put(
         api_routes.households_preferences,
-        json=HouseholdPreferencesUpdate(first_day_of_week=1).model_dump(by_alias=True),
+        json=HouseholdPreferencesUpdate(first_day_of_week=1).model_dump(by_alias=True, mode="json"),
         headers=user.token,
     )
     assert response.status_code == 200

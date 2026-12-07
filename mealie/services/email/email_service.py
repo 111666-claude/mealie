@@ -76,3 +76,16 @@ class EmailService(BaseService):
             button_text=self.translator.t("emails.test.button_text"),
         )
         return self.send_email(address, test_email)
+
+    def send_digest_email(self, address: str, subject: str, html: str) -> bool:
+        """Sends a pre-rendered daily-digest HTML email through the configured sender.
+
+        Unlike :meth:`send_email`, the caller owns the template (the digest has a list
+        of merged items that the generic single-message template cannot represent).
+        Returns False when SMTP is disabled so the digest ledger can retry the delivery.
+        """
+        if not self.settings.SMTP_ENABLE:
+            logger.info("SMTP is disabled; skipping daily digest email to %s", address)
+            return False
+
+        return self.sender.send(address, subject, html)

@@ -1,9 +1,11 @@
-from pydantic import UUID4, ConfigDict
+from datetime import time
+
+from pydantic import UUID4, ConfigDict, Field
 from sqlalchemy.orm import joinedload
 from sqlalchemy.orm.interfaces import LoaderOption
 
 from mealie.db.models.household.household import Household
-from mealie.db.models.household.preferences import HouseholdPreferencesModel
+from mealie.db.models.household.preferences import DEFAULT_DIGEST_SEND_TIME, HouseholdPreferencesModel
 from mealie.schema._mealie import MealieModel
 from mealie.schema._mealie.mealie_model import MealieOutModel
 
@@ -14,6 +16,11 @@ class HouseholdPreferencesUpdate(MealieModel):
 
     lock_recipe_edits_from_other_households: bool = True
     first_day_of_week: int = 0
+
+    # Daily digest configuration. The send time is a wall-clock time interpreted in each
+    # recipient's own timezone; the digest covers the recipient's previous local day.
+    daily_digest_enabled: bool = False
+    daily_digest_time: time = Field(default=DEFAULT_DIGEST_SEND_TIME)
 
     # Recipe Defaults
     recipe_public: bool = True
